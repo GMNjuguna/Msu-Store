@@ -1,0 +1,452 @@
+@import "tailwindcss";
+
+/* Make Tailwind's accent utilities follow the active theme. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+}
+
+/* Dark is the default look; the theme toggle adds .light to <html>. */
+:root {
+  --app-bg: #0f0f0f;
+  --app-surface: #171717;
+  --app-surface-2: #1f1f1f;
+  --app-border: #2a2a2a;
+  --app-text: #ffffff;
+  --app-muted: #a8a8a8;
+  --accent: #ff5252;
+  --accent-hover: #e63e3e;
+  --accent-soft: rgba(255, 82, 82, 0.14);
+  --online: #22c55e;
+  --ok-text: #6ee7a8;
+  --ok-bg: rgba(34, 197, 94, 0.12);
+  --ok-border: rgba(34, 197, 94, 0.35);
+  --error-text: #fca5a5;
+  --error-bg: rgba(248, 113, 113, 0.12);
+  --error-border: rgba(248, 113, 113, 0.35);
+  --warn-text: #fcd34d;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.35);
+  color-scheme: dark;
+}
+
+html.light {
+  --app-bg: #f6f6f6;
+  --app-surface: #ffffff;
+  --app-surface-2: #f0f0f0;
+  --app-border: #e3e3e3;
+  --app-text: #141414;
+  --app-muted: #525252;
+  --accent: #c81e1e;
+  --accent-hover: #a91616;
+  --accent-soft: rgba(200, 30, 30, 0.09);
+  --online: #22c55e;
+  --ok-text: #15803d;
+  --ok-bg: #e8f7ee;
+  --ok-border: #a7dbb9;
+  --error-text: #b91c1c;
+  --error-bg: #fdecec;
+  --error-border: #f0b4b4;
+  --warn-text: #92400e;
+  --warn-bg: #fff6e3;
+  --warn-border: #f0c77a;
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+h1, h2, h3, h4, h5, h6, .font-brand {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+}
+
+.brand-word-accent { fill: var(--accent); }
+.brand-subtext { fill: var(--app-muted); }
+.brand-word-auto { fill: #fff; }
+.brand-word-dark { fill: #141414; }
+.brand-word-light { fill: #fff; }
+html.light .brand-word-auto { fill: #141414; }
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border) transparent;
+}
+
+@layer components {
+  .surface {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+  }
+
+  .surface-2 {
+    background: var(--app-surface-2);
+  }
+
+  .text-muted {
+    color: var(--app-muted);
+  }
+
+  .text-accent {
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 0.9rem;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.7rem;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface-2);
+    color: var(--app-text);
+    padding: 0.6rem 0.8rem;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field::placeholder { color: var(--app-muted); opacity: 1; }
+  .field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  textarea.field { min-height: 7rem; resize: vertical; }
+
+  .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--app-muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 650;
+    padding: 0.55rem 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost {
+    border: 1px solid var(--app-border);
+    color: var(--app-text);
+    background: var(--app-surface-2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-block { width: 100%; }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    color: var(--app-muted);
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .icon-btn:hover { color: var(--accent); background: var(--app-surface-2); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface-2);
+    color: var(--app-muted);
+    padding: 0.35rem 0.7rem;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .form-error {
+    border-radius: 0.6rem;
+    border: 1px solid var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+    padding: 0.6rem 0.75rem;
+    font-size: 12px;
+  }
+
+  .form-ok {
+    border-radius: 0.6rem;
+    border: 1px solid var(--ok-border);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    padding: 0.6rem 0.75rem;
+    font-size: 12px;
+  }
+
+  .dev-note {
+    border-radius: 0.6rem;
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    padding: 0.75rem;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes auth-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes auth-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes auth-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes auth-panel-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@keyframes auth-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes auth-sheet-out {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.auth-overlay { animation: auth-fade-in 150ms ease-out both; }
+.auth-panel { animation: auth-panel-in 150ms ease-out both; }
+.auth-overlay-out { animation: auth-fade-out 150ms ease-in both; }
+.auth-panel-out { animation: auth-panel-out 150ms ease-in both; }
+
+@media (max-width: 639px) {
+  .auth-panel { animation: auth-sheet-in 150ms ease-out both; }
+  .auth-panel-out { animation: auth-sheet-out 150ms ease-in both; }
+}
+
+/* Tailwind's 400/300 status tones are tuned for dark surfaces. On the light
+   theme they wash out, so map them to darker equivalents for readable text. */
+html.light .text-green-400 { color: #15803d; }
+html.light .text-red-400 { color: #b91c1c; }
+html.light .text-red-300 { color: #b91c1c; }
+html.light .text-amber-400 { color: #92400e; }
+html.light .text-amber-300 { color: #92400e; }
+
+/* Loading and banner text must always use the full body contrast. */
+.loading-text { color: var(--app-text); }
+.announcement-text { color: var(--app-text); }
+
+/* Calendar-driven seasonal effects (configured by a super admin). ---------- */
+.season-decor { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
+.season-christmas .season-decor::before,
+.season-christmas .season-decor::after {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, rgba(255,255,255,.95) 50%, transparent 51%),
+    radial-gradient(2px 2px at 90px 110px, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 150px 60px, rgba(255,255,255,.9) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 60px 160px, rgba(255,255,255,.7) 50%, transparent 51%);
+  background-size: 200px 200px;
+  animation: snow-fall 14s linear infinite;
+  opacity: .75;
+}
+.season-christmas .season-decor::after { animation-duration: 21s; transform: scaleX(-1); opacity: .45; }
+@keyframes snow-fall {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 40px 400px, -30px 400px, 25px 400px, -15px 400px; }
+}
+body.season-valentines { --accent: #e11d48; --accent-hover: #be123c; --accent-soft: rgba(225,29,72,.12); }
+body.season-easter { --accent: #7c3aed; --accent-hover: #6d28d9; --accent-soft: rgba(124,58,237,.12); }
+.santa-hat {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  width: 26px;
+  height: 13px;
+  border-radius: 60% 60% 25% 25%;
+  background: var(--accent);
+  transform: rotate(-18deg);
+  z-index: 2;
+}
+.santa-hat::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+}
+.season-banner { position: relative; z-index: 26; }
+.season-logo-mark {
+  position: absolute;
+  right: -10px;
+  top: -9px;
+  font-size: 15px;
+  line-height: 1;
+  z-index: 2;
+  animation: festive-mark 3s ease-in-out infinite;
+}
+@keyframes festive-mark {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-3px) rotate(6deg); }
+}
+
+/* Immersive festive layer --------------------------------------------------- */
+.festive-layer,
+.festive-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.festive-layer { z-index: 20; }
+.festive-particles { z-index: 55; }
+.festive-glow {
+  position: absolute;
+  inset: -20%;
+  opacity: .5;
+  animation: festive-breathe 9s ease-in-out infinite alternate;
+}
+.festive-valentines .festive-glow {
+  background:
+    radial-gradient(45% 40% at 15% 10%, rgba(225,29,72,.22), transparent 70%),
+    radial-gradient(40% 45% at 85% 25%, rgba(244,63,94,.18), transparent 70%),
+    radial-gradient(50% 40% at 55% 90%, rgba(190,18,60,.13), transparent 70%);
+}
+.festive-christmas .festive-glow {
+  background:
+    radial-gradient(45% 40% at 12% 8%, rgba(255,82,82,.18), transparent 70%),
+    radial-gradient(45% 45% at 88% 20%, rgba(34,197,94,.13), transparent 70%),
+    radial-gradient(50% 40% at 50% 95%, rgba(255,255,255,.10), transparent 70%);
+}
+.festive-easter .festive-glow {
+  background: radial-gradient(50% 45% at 50% 10%, rgba(124,58,237,.18), transparent 70%);
+}
+.festive-newyear .festive-glow {
+  background: radial-gradient(50% 45% at 50% 10%, rgba(234,179,8,.14), transparent 70%);
+}
+.festive-generic .festive-glow,
+.festive-valentines .festive-glow { color: #e11d48; }
+@keyframes festive-breathe {
+  from { transform: scale(1); opacity: .35; }
+  to { transform: scale(1.12); opacity: .62; }
+}
+.festive-ambient {
+  position: absolute;
+  color: var(--accent);
+  opacity: .35;
+  animation-name: festive-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+.festive-valentines .festive-ambient { color: #fb7185; opacity: .45; }
+@keyframes festive-float {
+  0% { transform: translate3d(0, 20px, 0) rotate(0deg) scale(.85); opacity: 0; }
+  12% { opacity: .5; }
+  88% { opacity: .5; }
+  100% { transform: translate3d(28px, -140px, 0) rotate(45deg) scale(1.15); opacity: 0; }
+}
+.festive-particle {
+  position: fixed;
+  color: var(--accent);
+  will-change: transform, opacity;
+}
+.festive-trail { animation: festive-trail 1.1s ease-out forwards; }
+.festive-burst { animation: festive-burst 1.25s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes festive-trail {
+  from { transform: translate3d(0,0,0) scale(1) rotate(0deg); opacity: .9; }
+  to { transform: translate3d(var(--dx), var(--dy), 0) scale(.3) rotate(120deg); opacity: 0; }
+}
+@keyframes festive-burst {
+  from { transform: translate3d(0,0,0) scale(.4) rotate(0deg); opacity: 1; }
+  to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.2) rotate(180deg); opacity: 0; }
+}
+.festive-greeting {
+  position: fixed;
+  bottom: 88px;
+  left: 50%;
+  z-index: 60;
+  width: min(92vw, 320px);
+  transform: translateX(-50%);
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(135deg, #be123c, #e11d48 55%, #fb7185);
+  color: #fff;
+  padding: 1.1rem;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+  animation: festive-greet-in 450ms cubic-bezier(.2,.8,.2,1) both;
+}
+.festive-christmas.festive-greeting { background: linear-gradient(135deg, #7f1d1d, #c81e1e 55%, #ff5252); }
+.festive-easter.festive-greeting { background: linear-gradient(135deg, #5b21b6, #7c3aed 55%, #a855f7); }
+.festive-newyear.festive-greeting { background: linear-gradient(135deg, #713f12, #ca8a04 55%, #facc15); color: #141414; }
+.festive-close {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font-size: 18px;
+  line-height: 1;
+  opacity: .8;
+}
+.festive-close:hover { opacity: 1; }
+@keyframes festive-greet-in {
+  from { opacity: 0; transform: translate(-50%, 24px) scale(.95); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.festive-slide-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.festive-slide-particles span {
+  position: absolute;
+  color: #fff;
+  opacity: .4;
+  animation: festive-float 12s linear infinite;
+}
+@media (max-width: 480px) {
+  .festive-ambient:nth-child(n+15) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-ambient, .festive-glow, .festive-slide-particles span { animation: none !important; }
+  .festive-particle { display: none; }
+}
+

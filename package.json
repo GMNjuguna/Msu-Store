@@ -1,0 +1,28 @@
+{
+  "name": "msu-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Msu Store — a simple student marketplace with two sections: Marketplace and Inbox & Chats.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.0",
+    "@types/qrcode": "^1.5.6",
+    "next": "16.4.6",
+    "qrcode": "^1.5.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

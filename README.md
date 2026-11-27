@@ -1,0 +1,301 @@
+# Msu Store
+
+A simple student marketplace with exactly two sections: **Marketplace** and **Inbox & Chats**.
+Buyers and sellers are real Supabase Auth accounts; all listings, chats, photos, and reports live
+in Supabase. No demo data and no AI features.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in your Supabase URL + anon key
+npm run dev
+```
+
+Open <http://localhost:3000>. The app requires Supabase credentials; there is no local mock mode.
+
+## Supabase dashboard setup (step by step)
+
+1. **Create a project** at [supabase.com](https://supabase.com).
+2. **Run the migration:** open the SQL editor, paste `supabase/migrations/0001_initial.sql`,
+   and run it. It creates every table, index, trigger, RLS policy, storage bucket policy, and
+   adds `messages` to the realtime publication.
+3. **Enable email auth:** Authentication → Providers → Email → enable it. Turn on email
+   confirmations. In Authentication → Email Templates, make sure the confirmation, recovery,
+   and magic-link templates include `{{ .Token }}` so users receive a 6-digit code.
+4. **Configure OTP security:** Authentication → Providers → Email → set OTP expiry to
+   10 minutes and rate limiting/attempt limits to 5 where available. Supabase handles hashing,
+   expiry, and attempt limits; the `otp_codes` table is server-only metadata with no client
+   access.
+5. **SMTP:** for real delivery, Authentication → Settings → SMTP and add your provider
+   (Resend, Postmark, etc.). Otherwise Supabase's default mailer is rate limited and may land
+   in spam.
+6. **URLs:** Authentication → URL Configuration → Site URL `http://localhost:3000` (or your
+   live domain) and add `http://localhost:3000/**` (plus your domain) to Redirect URLs.
+   Set `NEXT_PUBLIC_SITE_URL` in `.env.local` to the same origin.
+7. **Storage:** the migration creates `product-images` and `avatars` buckets with public read,
+   5 MB limit, JPG/PNG/WebP only, and upload paths restricted to the signed-in user's ID folder.
+8. **Realtime:** the migration adds `public.messages` to `supabase_realtime`. If your project
+   uses a different publication name, add the table manually in Database → Publications.
+
+## Database structure
+
+- `profiles` — id → `auth.users`, name, unique username, avatar_url, phone, campus_area, created_at
+- `products`, `product_images` — listings and their ordered photos
+- `conversations`, `messages` — one chat per product + buyer, with read receipts
+- `blocks`, `reports` — basic trust and safety
+- `otp_codes` — server-only OTP metadata (no RLS policies, no client grants)
+
+A trigger creates a `profiles` row whenever an `auth.users` row is inserted. `profiles` select is
+owner-only; a `public_profiles` view exposes only public columns to everyone. Phone is never
+returned in public queries.
+
+## Build note
+
+`npx tsc --noEmit` passes and `next build --experimental-build-mode=compile` completes. A full
+`next build` on Next.js 16.4.6 currently fails while prerendering Next's own synthetic
+`/_global-error` page with `TypeError: Cannot read properties of null (reading 'useContext')`.
+This is a known framework issue (not application code) and also occurs with the default error
+page removed. Use the compile-mode command until a patched Next.js is available.
+
+## Stack and folders
+
+- Next.js 16 App Router, React 19, Tailwind 4
+- `@supabase/ssr` browser client (`lib/supabase/client.ts`) and server client (`lib/supabase/server.ts`)
+- Server actions in `app/actions/`, server queries in `lib/data.ts`
+- Photo compression in `lib/client/image.ts`, upload route in `app/api/upload/route.ts`
+- Realtime chat in `components/chat-room.tsx`
+- SQL migration in `supabase/migrations/0001_initial.sql`
+
+## Conversation upgrade setup
+
+Run `supabase/migrations/0002_conversation_upgrade.sql` after the initial migration. It adds:
+
+- Rich messages (type, reply, edit, delete, delivery/read state), offers, meetups, meetup spots,
+  deals, reviews, conversation settings, notifications, and campus verification tables.
+- RLS on every new table and atomic RPCs: `accept_offer`, `counter_offer`, `complete_deal`,
+  `release_reservation`, `expire_offers`.
+- Realtime publication entries for `messages`, `offers`, `meetups`, `deals`, `notifications`.
+
+Extra dashboard steps:
+
+- Add `supabase/migrations/0002_conversation_upgrade.sql` via the SQL editor.
+- Set `RESEND_API_KEY` in `.env.local` if you want real campus-email verification codes. The
+  allowed domains are in `app_config` → `campus_email_domains`.
+- Schedule `select public.expire_offers()` (Supabase Cron or external scheduler) for 48-hour
+  offer expiry.
+- In-app notifications are implemented. Browser push (service worker + VAPID) and the 15-minute
+  unread-email digest (scheduled Edge Function) are not part of this build.
+
+## Test checklist
+
+1. Sign up with a strong password → receive 6-digit code → verify → avatar shows `@username`.
+2. Post an item with 1–5 photos → it appears in Marketplace newest first.
+3. Search and filter by category, price, condition; load more; show sold toggle.
+4. Use a second account: open the item → Chat with Seller → messages appear live on both sides.
+5. Mark an item as sold → it leaves the default feed but shows with “Show sold”.
+6. Use Forgot password → recovery code → set a new password → log in with the new one.
+7. Block a seller → their listings disappear and chat is blocked.
+8. Two accounts: send messages → typing indicator, read ticks, reply, edit, delete, image viewer.
+9. Make an offer from the buyer; counter from the seller; accept → product shows Reserved.
+10. Propose a meetup at a campus spot; confirm it; Add to calendar downloads an .ics file.
+11. Both people tap Mark deal as done → product becomes Sold; leave reviews on each other.
+12. Pin, mute and archive a conversation; check tabs, search, unread badge and notification bell.
+13. Send a message containing "send deposit" → warning appears for the receiver.
+14. Normal user cannot open `/admin` (404) and cannot change their own role/status via API.
+15. Admin cannot act on another admin or super admin; super admin can promote/demote admins.
+16. Suspended user sees the banner and cannot post/message; banned user cannot log in.
+17. Admin opens a reported conversation → audit log records the view; admins cannot search chats.
+18. Super admin exports the audit log as CSV.
+
+## Role-based access control (admin area)
+
+Run `supabase/migrations/0003_rbac_admin.sql` in the SQL editor. It adds:
+
+- `profiles.role` (`user`, `admin`, `super_admin`), `status` (`active`, `suspended`, `banned`),
+  suspension details and reason.
+- Helper functions `is_admin()` and `is_super_admin()`, used in RLS policies.
+- Column-level protection so users cannot change their own role/status through the API.
+- Hierarchy RPCs: `set_user_role`, `set_user_status`, `warn_user`, `moderate_product`,
+  `update_report`, `review_verification`, `set_app_config`, `delete_user_data`,
+  `log_report_view`, plus `assert_active_user()` write guards.
+- `audit_logs` (insert-only via RPCs), richer reports, verification requests and warnings.
+- Suspended/banned users are blocked from posting, messaging and making offers at the database
+  level; banned users cannot log in.
+
+### First super admin (one-time manual step)
+
+1. Sign up normally in the app with your own email.
+2. Open `supabase/super_admin_seed.sql`, replace `your@email.com` with your real email, and run
+   it once in the Supabase SQL editor.
+3. Delete the file or restore the placeholder afterwards — never commit your real admin email.
+
+No sign-up flow, URL parameter or secret in the app can grant admin rights.
+
+### Admin area
+
+- `/admin` is hidden from non-admins (404) by `proxy.ts` and server-side checks in
+  `app/admin/layout.tsx`.
+- Admins must enable Supabase TOTP 2FA from the banner on `/profile` before `/admin` opens.
+- Sections: Dashboard, Reports, Users, Listings, Requests (placeholder), Verification;
+  super admins also get Admins, Settings and Audit Log.
+- Sensitive actions (role changes, bans, data deletion) require re-entering your password.
+- Admins cannot browse private conversations. They can only see the messages around a reported
+  message from a report, and each such view is written to the audit log.
+- Audit log export: `/api/admin/audit/export` (super admin only).
+
+Email alerts for sensitive admin events and true admin session-length controls are not included —
+configure those with a Supabase Edge Function / cron and your SMTP provider if needed.
+
+## Security and support update
+
+Run `supabase/migrations/0004_security_support.sql` after the earlier three, then
+`supabase/migrations/0005_account_check.sql` (adds `account_exists()` and `update_my_profile()`),
+then `supabase/migrations/0006_guest_support.sql` (adds `submit_support_ticket()` so guests can send support requests),
+and `supabase/migrations/0007_adverts.sql` (admin-managed advert carousel), then
+`supabase/migrations/0008_media_notifications_seasons.sql` (poster/support uploads and notification preference),
+then `supabase/migrations/0009_terms_and_ai.sql` (terms acceptance and role-scoped AI context),
+then `supabase/migrations/0010_phone_identity_verification.sql` (phone OTP and private ID documents),
+then `supabase/migrations/0011_verification_notifications.sql` (verification status notifications),
+then `supabase/migrations/0012_verification_reminders.sql` (bell reminders for unfinished verification),
+then `supabase/migrations/0013_approver_document_access.sql` (super admin sees submitted ID details).
+In plain English 0004:
+
+- Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.
+- Grants anon/authenticated SELECT only on public profile columns; private fields are read by owners via `get_my_profile()` and by admins via the audited `admin_get_user_private()` function.
+- Adds a public read policy that only exposes active (not suspended/banned) profiles.
+- Keeps role/status locked from client updates.
+- Adds `support_tickets` with RLS (anyone creates, users read their own, admins manage all) and the audited `reply_support_ticket()` RPC.
+- Hides sold/hidden/removed listings from public reads and adds indexes used by RLS.
+- Adds `get_product_status()` so direct links to sold items show a friendly page.
+
+Optional manual test script: `supabase/tests/access_control_test.sql` (run with `set local role anon/authenticated`).
+
+### Custom SMTP (Resend) — exact steps
+1. resend.com → **API Keys → Create API Key** (sending access). Copy the `re_...` key.
+2. Supabase → **Project Settings → Authentication → SMTP Settings** (or Authentication → Emails → SMTP Settings).
+3. Enable **Custom SMTP** and enter: Host `smtp.resend.com`, Port `465`, Username `resend`, Password `re_...`, Sender email `onboarding@resend.dev` for testing (only sends to your own Resend email) or a verified domain address for production, Sender name `Msu Store`.
+4. Save. Then Authentication → Email Templates → paste the `{{ .Token }}` templates.
+5. Supabase default email is capped at 2/hour and cannot be customised on new free projects — custom SMTP removes both limits.
+
+Brevo works too: host `smtp-brevo.com`, port `465`, username = your Brevo login, password = SMTP key.
+
+### Phone and identity verification
+Profile → Account verification sends a 6-digit phone code by **SMS only** (Africa's Talking or
+Twilio). The code is hashed server-side and never stored in plain text. Without provider env vars,
+development logs the code and shows it in the UI; production returns an error instead. WhatsApp is
+used only for the public support link in the footer, never for OTP delivery.
+
+Users may submit an ID photo plus the name and document number. The photo goes to a **private**
+bucket (`kyc-documents`); only the owner and authorised admins can read it. The system stores a hash
+of the document number and the last four digits. **Super Admin → Identity checks** shows the
+document and requires the reviewer to type the full ID number from the document before approval —
+the server compares hashes and refuses approval if they do not match. Reviews are audited.
+
+### Getting Africa's Talking SMS credentials
+1. Sign up at **https://africastalking.com** and verify your account and email.
+2. In the welcome questionnaire, select **Notifications** (our app uses the SMS messaging API).
+   **Verifications** can also be selected for future use, but is not required for our implementation.
+   Skip Reseller, Customer Care and Marketing Campaigns unless you plan to use them.
+3. Once inside the dashboard, open **SMS → API Key** and create/copy your API key. Your app
+   username is shown on the same page (use the live app username, not `sandbox`, for real users).
+4. Create a Sender ID such as `MSUSTORE` under **SMS → Sender IDs** if required by your account.
+5. Add to `.env.local` (never commit):
+   ```bash
+   AFRICASTALKING_USERNAME=your_username
+   AFRICASTALKING_API_KEY=your_api_key
+   AFRICASTALKING_SENDER=MSUSTORE
+   OTP_HASH_SALT=change-this-long-random-string
+   ```
+6. Restart the server. Users enter `+254712345678`; the app converts it to the format the provider
+   needs. For production, fund the account — each OTP costs one SMS credit.
+
+Twilio can be used instead with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER`.
+Nothing is sent until one of these providers is configured — without them the app only shows a
+development code locally. Email OTP for sign-up/reset is separate and still uses Supabase Auth SMTP.
+
+Verification events create in-app notifications (phone verified, credentials awaiting verification,
+validated, or rejected). These appear in the Inbox bell and, when the user has enabled browser
+notifications on Profile, as desktop notifications too.
+
+### Going live / Play Store
+- Deploy with HTTPS. The web manifest and `public/sw.js` make the app installable as a PWA.
+  Register a service worker only in production. For Play Store, wrap the deployed URL with
+  Bubblewrap (Trusted Web Activity), generate the signing key locally, and publish
+  `/.well-known/assetlinks.json` with the app package name and SHA-256 fingerprint.
+- Never commit `.env.local`, signing keys, service account JSON or credentials files (see `.gitignore`).
+- GitHub branches: `main` = production (protected, deployed), `develop` = integration,
+  `feature/*` = short-lived work, `hotfix/*` = urgent production fixes. Merge via PR.
+- **Never develop against live data.** Keep separate Supabase projects for production and staging.
+  Store each project's URL/anon key only in that environment's variables, apply migrations in order,
+  and run the access-control test script before promoting a migration to production.
+
+### Terms acceptance and Msu Assistant
+Sign-up requires an explicit checkbox accepting the Terms of Service and Privacy Policy; the server
+rejects sign-up without it and stores `terms_accepted_at` on the profile (migration 0009).
+
+A floating **Ask Msu AI** button is available to logged-in users. The server calls
+`ai_support_context()` so the model receives only data appropriate to the caller's role: users see
+their own listings/messages, admins see moderation queues, super admins see site totals. Legal
+answers are scoped by role and point to the Terms/Privacy pages. Without `AI_API_KEY`, the assistant
+answers from live app data using built-in rules; with a key it uses any OpenAI-compatible API
+(`AI_BASE_URL`, `AI_MODEL`). Keys stay server-side.
+
+### Brand and footer
+The accent color is now red (`#ff5252` in dark theme, `#c81e1e` in light theme), used by the
+logo, buttons and links. `node scripts/generate-assets.mjs` regenerates the favicons, app icons
+and share image from the same mark. The footer lists the campus areas we serve, support email,
+and optional WhatsApp/Channel links. Add these to `.env.local` to show them (see `.env.example`):
+
+```bash
+NEXT_PUBLIC_WHATSAPP_NUMBER=254712345678
+NEXT_PUBLIC_WHATSAPP_CHANNEL_URL=https://chat.whatsapp.com/your-invite-link
+```
+
+### Photos, notifications and seasons
+- Admins can upload a poster image in **Admin Panel → Adverts**; guests can attach a screenshot in
+  **Contact support**. Both upload to public Supabase Storage buckets created by migration 0008
+  (`advert-posters`, `support-attachments`). Support attachments also appear in the email to
+  `masenostore@gmail.com`.
+- **Profile → Browser notifications** requests the browser permission and stores the preference in
+  `profiles.notifications_enabled`. A realtime listener shows a desktop notification for new
+  in-app notifications while the tab is open. Browsers block notifications when permission is denied.
+- **Admin Panel → Seasons** (super admin) configures date ranges for Christmas, Valentine's, Easter,
+  New Year or custom events. The app activates them automatically from the server date — no cron job
+  or manual switch. Christmas adds falling snow and a hat on the logo; Valentine's and Easter shift
+  the accent color. Ranges like `12-20` → `01-05` work across New Year.
+
+### Advert banner
+Admins manage the promotional carousel at **Admin Panel → Adverts**. Each slide has a title,
+optional subtitle, button label/link, optional background image, gradient style, order and
+visibility. Only active slides are shown on the marketplace; the carousel rotates automatically
+and works on phones and desktops. Run migration `0007_adverts.sql` first.
+
+### Performance notes
+User lookup and app configuration are deduplicated per request, and public config/advert reads use
+a short 20-second in-process cache. Independent database queries now run in parallel, search
+navigation is non-blocking, and mutations invalidate the relevant cache entries immediately.
+
+### Support tickets by email (Resend REST API)
+Any visitor, logged in or not, can use **Contact support**. The ticket is saved in
+`support_tickets` and a copy is emailed to `masenostore@gmail.com`. To enable the email:
+
+1. resend.com → **API Keys → Create API Key** (sending access).
+2. Add to `msu-store/.env.local` (never commit it):
+   ```bash
+   RESEND_API_KEY=re_........
+   EMAIL_FROM=Msu Store <onboarding@resend.dev>
+   ```
+3. For real recipients, verify a domain in Resend and set `EMAIL_FROM` to an address on it
+   (e.g. `Msu Store <support@yourdomain.com>`). `onboarding@resend.dev` only sends to your own Resend account email.
+4. Restart the dev server. Without `RESEND_API_KEY`, tickets still save and appear in
+   Admin Panel → Support; no email is sent.
+
+### Avatars bucket check
+In Supabase Storage the `avatars` bucket must exist, be public, allow JPG/PNG/WebP up to 5 MB, and have insert/update/delete policies where `(storage.foldername(name))[1] = auth.uid()::text`. These come from migration 0001; rerun it if missing. Profile photos are cropped square and compressed before upload.
+
+## Manual actions outside this repo
+
+- Update the email sender name/domain in your SMTP provider and Supabase email templates.
+- Use your real domain in `NEXT_PUBLIC_SITE_URL`, Supabase Site URL, and Redirect URLs.
+- Rename the Supabase/Firebase project display names in their dashboards if desired.
