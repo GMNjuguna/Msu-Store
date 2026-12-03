@@ -20,7 +20,9 @@ export default function TermsPage() {
           are never shared with other users. The super admin can view the document and the details
           you entered for manual verification. Providing false details or someone else&apos;s document
           may lead to rejection, suspension or a ban. Super admins can access verification data for
-          legitimate moderation and audit purposes.
+          legitimate moderation and audit purposes. You may delete your account at any time from
+          your profile page. Meetings and payments are your own responsibility — meet in public and
+          never send money in advance.
         </p>
         <p className="font-semibold">Marketplace rules</p>
         <p>

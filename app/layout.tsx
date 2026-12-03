@@ -103,7 +103,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           id="theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: "try{if(localStorage.getItem('msu-store-theme')==='light'||localStorage.getItem('biasharacampus-theme')==='light'||localStorage.getItem('msutrade-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}",
+            __html: "try{var t=localStorage.getItem('msu-store-theme')||localStorage.getItem('biasharacampus-theme')||localStorage.getItem('msutrade-theme')||'light';if(t!=='dark'){document.documentElement.classList.add('light')}}catch(e){document.documentElement.classList.add('light')}",
           }}
         />
       </head>

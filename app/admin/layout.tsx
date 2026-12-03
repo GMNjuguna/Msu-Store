@@ -11,6 +11,7 @@ const sections = [
   { href: "/admin/listings", label: "Listings", desc: "Hide or remove items that break the rules." },
   { href: "/admin/support", label: "Support", desc: "Messages from users who need help." },
   { href: "/admin/adverts", label: "Adverts", desc: "Manage the marketplace promo banner." },
+  { href: "/admin/trends", label: "User trends", desc: "Signups, listings and chat activity." },
   { href: "/admin/requests", label: "Requests", desc: "Student requests (coming later)." },
   { href: "/admin/verification", label: "Verification", desc: "Approve campus email and vendor requests." },
 ];

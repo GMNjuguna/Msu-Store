@@ -5,6 +5,7 @@ import { createSupportTicketAction } from "@/app/actions/support";
 import { HelpCircle, X } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { SUPPORT_EMAIL } from "@/lib/constants";
+import { compressDocument } from "@/lib/client/image";
 import { uploadImage } from "@/lib/upload-client";
 import type { ActionState } from "@/lib/types";
 
@@ -39,7 +40,7 @@ export function SupportModal({ viewer }: { viewer?: { name: string; email?: stri
         return;
       }
       try {
-        const url = await uploadImage(file, "support-attachments");
+        const url = await uploadImage(await compressDocument(file), "support-attachments");
         form.set("attachment", url);
       } catch (error) {
         setResult({ error: (error as Error).message });
@@ -91,6 +92,7 @@ export function SupportModal({ viewer }: { viewer?: { name: string; email?: stri
                 name="image"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                capture="environment"
                 className="field !py-1.5"
                 onChange={(event) => {
                   const file = event.target.files?.[0];

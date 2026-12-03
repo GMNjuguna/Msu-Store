@@ -479,7 +479,8 @@ export function AuthModal({
             <div className="py-6 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-400/10 text-green-400"><Check className="h-6 w-6" /></span>
               <p className="mt-4 text-sm font-semibold">Your password was changed.</p>
-              <p className="mt-1 text-[11px] text-muted">Taking you back to log in…</p>
+              <p className="mt-1 text-[11px] text-muted">Log in again with your new password.</p>
+              <button type="button" onClick={() => switchTo("login")} className="btn btn-primary mt-4">Log in</button>
             </div>
           )}
         </div>

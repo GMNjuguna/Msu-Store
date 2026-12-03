@@ -7,8 +7,9 @@ export const metadata = { title: "Identity checks" };
 
 type Doc = {
   id: string; userId: string; legalName: string; idType: string; idNumber: string; idLast4: string;
+  phone: string | null; studentId: string | null; kenyaId: string | null;
   documentPath: string; status: string; reviewNote: string; createdAt: string;
-  username: string; name: string; phone: string | null; phoneVerifiedAt: string | null;
+  username: string; name: string; phoneVerifiedAt: string | null;
 };
 
 export default async function KycPage() {
@@ -40,8 +41,10 @@ export default async function KycPage() {
               <div>
                 <p className="text-xs font-semibold">{doc.legalName} <span className="text-muted">@{doc.username}</span></p>
                 <p className="mt-0.5 text-[10px] text-muted">
-                  {doc.idType} · submitted number: <span className="font-mono font-semibold">{doc.idNumber || doc.idLast4}</span> · status: {doc.status} ·{" "}
-                  {doc.phoneVerifiedAt ? "phone verified" : `phone ${doc.phone || "not set"} (unverified)`}
+                  {doc.idType} · ID: <span className="font-mono font-semibold">{doc.idNumber || doc.idLast4}</span> · status: {doc.status}
+                </p>
+                <p className="mt-0.5 text-[10px] text-muted">
+                  Phone: {doc.phone || "not given"} · Student ID: {doc.studentId || "not given"} · Kenyan ID: {doc.kenyaId || "not given"}
                 </p>
               </div>
               <span className="text-[10px] text-muted">{new Date(doc.createdAt).toLocaleDateString("en-GB")}</span>

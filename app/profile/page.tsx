@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/avatar";
+import { DeleteAccount } from "@/components/delete-account";
 import { MfaSetup } from "@/components/mfa-setup";
 import { NotificationSettings } from "@/components/notification-settings";
 import { PageHeader } from "@/components/page-header";
@@ -37,6 +38,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </div>
         <NotificationSettings initialEnabled={Boolean(user.notificationsEnabled)} />
         <VerificationPanel state={verification} />
+        <DeleteAccount />
         {showMfa && (
           <>
             {mfa === "1" && <p className="form-error">Enable two-factor authentication before opening the admin area.</p>}
