@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LogoHorizontal } from "@/components/logo";
 import { CheckCheck, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "@/components/icons";
+import { InstallAppButton } from "@/components/install-app-button";
 import { SUPPORT_EMAIL } from "@/lib/constants";
 
 const REASONS = [
@@ -54,7 +55,7 @@ export function SiteFooter() {
             </a>
           </div>
 
-          <div>
+          <div className="hidden sm:block">
             <h2 className="text-[10px] font-bold uppercase tracking-wider">Explore Msu Store</h2>
             <ul className="mt-3 space-y-2">
               {EXPLORE.map((item) => (
@@ -67,7 +68,7 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div>
+          <div className="hidden sm:block">
             <h2 className="text-[10px] font-bold uppercase tracking-wider">Why Msu Store</h2>
             <ul className="mt-3 space-y-2">
               {REASONS.map(({ icon: Icon, text }) => (
@@ -89,9 +90,10 @@ export function SiteFooter() {
               >
                 <MessageCircle className="h-3.5 w-3.5" /> Join our Msu Channel
               </a>
-            ) : (
-              <p className="mt-3 text-[11px] text-muted">Msu Channel link coming soon.</p>
-            )}
+            ) : null}
+            <div className="mt-3">
+              <InstallAppButton />
+            </div>
             <p className="mt-4 text-[11px] leading-relaxed text-muted">
               Safety first: meet sellers in public campus spots and check items before paying.
             </p>

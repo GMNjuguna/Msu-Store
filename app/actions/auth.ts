@@ -101,7 +101,7 @@ export async function verifySignUpAction(_prev: ActionState, form: FormData): Pr
   const token = cleanText(form.get("code"), 6).replace(/\D/g, "");
   if (!validEmail(email) || !/^\d{6}$/.test(token)) return { error: "Enter the 6-digit code we sent you." };
   const ip = clientIp(await headers());
-  if (await limited(`otp:${ip}:${email}`, 10, FIFTEEN_MIN)) return { error: "Too many code attempts. Try again in a few minutes." };
+  if (await limited(`otp:${ip}:${email}`, 3, FIFTEEN_MIN)) return { error: "Too many code attempts. Try again in a few minutes." };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "signup" });
@@ -158,6 +158,16 @@ export async function signInAction(_prev: ActionState, form: FormData): Promise<
     console.error("[msu-store] sign in crashed", (error as Error).message);
     return { error: "We couldn't reach the server. Check your connection and try again." };
   }
+}
+
+export async function deleteAccountAction(): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Please log in first.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) throw new Error(error.message);
+  await supabase.auth.signOut();
+  revalidatePath("/");
 }
 
 export async function signOutAction(): Promise<void> {
@@ -232,8 +242,10 @@ export async function resetPasswordAction(_prev: ActionState, form: FormData): P
 
   const { error: updateError } = await supabase.auth.updateUser({ password });
   if (updateError) return { error: "Could not change your password. Request a new code." };
-  await supabase.auth.signOut({ scope: "others" });
-  return { ok: true, kind: "resetDone" };
+  // End the recovery session completely so the user must log in with the new
+  // password. Staying logged in made it look like the reset was skipped.
+  await supabase.auth.signOut();
+  return { ok: true, kind: "resetDone", message: "Password updated. Log in with your new password." };
 }
 
 export async function updateProfileAction(_prev: ActionState, form: FormData): Promise<ActionState> {

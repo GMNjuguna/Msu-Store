@@ -158,7 +158,10 @@ then `supabase/migrations/0009_terms_and_ai.sql` (terms acceptance and role-scop
 then `supabase/migrations/0010_phone_identity_verification.sql` (phone OTP and private ID documents),
 then `supabase/migrations/0011_verification_notifications.sql` (verification status notifications),
 then `supabase/migrations/0012_verification_reminders.sql` (bell reminders for unfinished verification),
-then `supabase/migrations/0013_approver_document_access.sql` (super admin sees submitted ID details).
+then `supabase/migrations/0013_approver_document_access.sql` (super admin sees submitted ID details),
+`supabase/migrations/0014_credential_fields.sql` (phone/student/Kenyan ID details),
+`supabase/migrations/0015_account_deletion.sql` (user-initiated account deletion),
+and `supabase/migrations/0016_verification_consent.sql` (recorded consent for verification data).
 In plain English 0004:
 
 - Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.

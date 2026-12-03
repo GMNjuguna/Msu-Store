@@ -35,6 +35,7 @@ export const LogOut = (p: P) => <Svg {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2
 export const LogIn = (p: P) => <Svg {...p}><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5M3 12h12" /></Svg>;
 export const UserPlus = (p: P) => <Svg {...p}><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="3.5" /><path d="M19 8v6M16 11h6" /></Svg>;
 export const Check = (p: P) => <Svg {...p}><path d="m5 12 4.5 4.5L19 7" /></Svg>;
+export const Download = (p: P) => <Svg {...p}><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></Svg>;
 export const Sparkles = (p: P) => <Svg {...p}><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></Svg>;
 export const CheckCheck = (p: P) => <Svg {...p}><path d="m2 12 4 4 8-9M10 15l2 2 10-11" /></Svg>;
 export const Image = (p: P) => <Svg {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m21 16-5-5L5 20" /></Svg>;

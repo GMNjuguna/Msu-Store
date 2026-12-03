@@ -99,11 +99,17 @@ export async function submitIdentityAction(form: FormData): Promise<VerifyResult
   if (!user) return { ok: false, error: "Please log in first." };
   const legalName = cleanText(form.get("legalName"), 100);
   const idType = cleanText(form.get("idType"), 30);
-  const idNumber = cleanText(form.get("idNumber"), 60);
+  const phone = cleanText(form.get("phone"), 30);
+  const studentId = cleanText(form.get("studentId"), 60);
+  const kenyaId = cleanText(form.get("kenyaId"), 60);
+  const idNumber = kenyaId || studentId || cleanText(form.get("idNumber"), 60);
+  const consent = form.get("consent") === "1";
   const file = form.get("document");
   if (legalName.length < 3) return { ok: false, error: "Enter the full name as it appears on your document." };
   if (!ID_TYPES.includes(idType)) return { ok: false, error: "Choose a document type." };
-  if (idNumber.length < 4) return { ok: false, error: "Enter the document number." };
+  if (idNumber.length < 4) return { ok: false, error: "Enter your Kenyan ID or student ID number." };
+  if (!phone && !studentId && !kenyaId) return { ok: false, error: "Add at least one contact or ID detail." };
+  if (!consent) return { ok: false, error: "Please agree to the verification data policy." };
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Attach a clear photo of your document." };
   if (file.size > 5 * 1024 * 1024) return { ok: false, error: "Document photos must be under 5MB." };
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -122,9 +128,13 @@ export async function submitIdentityAction(form: FormData): Promise<VerifyResult
     p_legal_name: legalName,
     p_id_type: idType,
     p_id_number: idNumber,
+    p_phone: phone,
+    p_student_id: studentId,
+    p_kenya_id: kenyaId,
     p_id_last4: idNumber.slice(-4),
     p_id_hash: hash(idNumber),
     p_path: path,
+    p_consent: consent,
   });
   if (error) return { ok: false, error: error.message };
   revalidatePath("/profile");
