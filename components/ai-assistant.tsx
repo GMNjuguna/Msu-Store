@@ -18,7 +18,8 @@ const ADMIN_PROMPTS = [
   "How many listings are on the site?",
 ];
 
-export function AiAssistant({ role }: { role?: string }) {
+export function AiAssistant({ role, userId }: { role?: string; userId?: string }) {
+  const storageKey = `msu-store-ai-conversation:${userId || "guest"}`;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
@@ -30,17 +31,17 @@ export function AiAssistant({ role }: { role?: string }) {
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("msu-store-ai-conversation");
+      const saved = sessionStorage.getItem(storageKey);
       if (saved) setMessages(JSON.parse(saved) as Message[]);
       else setMessages([{ role: "assistant", text: "Hi! I'm the Msu Store assistant. I only use data your account is allowed to see." }]);
     } catch { /* ignore */ }
     loaded.current = true;
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!loaded.current) return;
-    try { sessionStorage.setItem("msu-store-ai-conversation", JSON.stringify(messages)); } catch { /* ignore */ }
-  }, [messages]);
+    try { sessionStorage.setItem(storageKey, JSON.stringify(messages)); } catch { /* ignore */ }
+  }, [messages, storageKey]);
 
   useEffect(() => {
     if (!open) return;

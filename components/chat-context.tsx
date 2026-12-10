@@ -33,6 +33,10 @@ export function ChatContext({
   const activeOffer = offers.find((offer) => offer.status === "pending");
   const spotName = confirmedMeetup?.spot?.name ?? confirmedMeetup?.customSpot ?? "Campus";
 
+  function icsText(value: string): string {
+    return value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+  }
+
   function downloadIcs() {
     if (!confirmedMeetup) return;
     const start = new Date(confirmedMeetup.scheduledAt);
@@ -43,8 +47,8 @@ export function ChatContext({
       `DTSTAMP:${icsDate(new Date().toISOString())}`,
       `DTSTART:${icsDate(confirmedMeetup.scheduledAt)}`,
       `DTEND:${icsDate(end.toISOString())}`,
-      `SUMMARY:Meetup — ${product.title}`,
-      `LOCATION:${spotName}`,
+      `SUMMARY:${icsText(`Meetup — ${product.title}`)}`,
+      `LOCATION:${icsText(spotName)}`,
       "DESCRIPTION:Msu Store meetup. Meet in a public place and inspect the item before paying.",
       "END:VEVENT", "END:VCALENDAR",
     ].join("\r\n");

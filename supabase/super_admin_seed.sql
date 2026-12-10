@@ -4,7 +4,7 @@
 
 do $$
 declare
-  v_email text := 'njugunag304@gmail.com'; -- <-- REPLACE THIS
+  v_email text := 'your@email.com'; -- <-- REPLACE THIS BEFORE RUNNING
   v_user uuid;
   v_meta jsonb;
   v_name text;

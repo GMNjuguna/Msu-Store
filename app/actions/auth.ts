@@ -139,12 +139,8 @@ export async function signInAction(_prev: ActionState, form: FormData): Promise<
     if (await limited(`login:${ip}:${email}`, 15, FIFTEEN_MIN)) return { error: GENERIC_SIGNIN };
 
     const supabase = await createClient();
-    const { data: exists, error: existsError } = await supabase.rpc("account_exists", { p_email: email });
-    if (existsError) {
-      console.error("[msu-store] account_exists unavailable", existsError.message);
-    } else if (exists === false) {
-      return { error: "No account found with that email. Create an account instead." };
-    }
+    // Never reveal whether the email is registered — use the same error for
+    // unknown accounts and wrong passwords.
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error || !data.user) return { error: GENERIC_SIGNIN };
     const { data: profile } = await supabase.rpc("get_my_profile");
@@ -198,6 +194,10 @@ export async function verifyResetAction(_prev: ActionState, form: FormData): Pro
   const email = cleanText(form.get("email"), 200).toLowerCase();
   const token = cleanText(form.get("code"), 6).replace(/\D/g, "");
   if (!validEmail(email) || !/^\d{6}$/.test(token)) return { error: "Enter the 6-digit code we sent you." };
+  const ip = clientIp(await headers());
+  if (await limited(`reset-otp:${ip}:${email}`, 5, FIFTEEN_MIN)) {
+    return { error: "Too many code attempts. Try again in a few minutes." };
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "recovery" });
   if (error || !data.user) {
