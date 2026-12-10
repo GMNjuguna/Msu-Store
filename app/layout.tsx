@@ -11,7 +11,7 @@ import { NotificationListener } from "@/components/notification-listener";
 import { AppSidebar } from "@/components/app-sidebar";
 import { FestiveExperience } from "@/components/festive-experience";
 import { SeasonDecor } from "@/components/season-decor";
-import { SiteFooter } from "@/components/site-footer";
+import { FooterGate } from "@/components/footer-gate";
 import { SupportModal } from "@/components/support-modal";
 import { TopBar } from "@/components/top-bar";
 import { getAppConfig } from "@/lib/admin";
@@ -121,7 +121,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         )}
         <AuthProvider>
           {user && <NotificationListener userId={user.id} enabled={Boolean(user.notificationsEnabled)} />}
-          {user && <AiAssistant role={user.role} />}
+          {user && <AiAssistant role={user.role} userId={user.id} />}
           {user && user.status && user.status !== "active" && (
             <div className="border-b border-red-500/30 bg-red-500/10 px-4 py-2 text-center text-[11px] text-red-300">
               <span className="font-semibold capitalize">{user.status}.</span>{" "}
@@ -146,7 +146,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             )}
             <main className="min-w-0 flex-1 pb-20 md:pb-0">{children}</main>
           </div>
-          <SiteFooter />
+          <FooterGate />
           {user && <MobileTabs unreadCount={unreadCount} loggedIn />}
           <SupportModal viewer={user ? { name: user.name, email: user.email } : undefined} />
         </AuthProvider>

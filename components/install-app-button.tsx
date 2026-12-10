@@ -8,20 +8,48 @@ type InstallPrompt = Event & {
   userChoice: Promise<{ outcome: string }>;
 };
 
+const INSTALLED_KEY = "msu-store-pwa-installed";
+
+function isStandalone(): boolean {
+  if (typeof window === "undefined") return false;
+  const media = window.matchMedia?.("(display-mode: standalone)");
+  return Boolean(media?.matches) || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+}
+
 export function InstallAppButton({ compact = false }: { compact?: boolean }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [showHelp, setShowHelp] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  const [installed, setInstalled] = useState(isStandalone());
 
   useEffect(() => {
     function onPrompt(event: Event) {
       event.preventDefault();
       setPrompt(event as InstallPrompt);
     }
-    function onInstalled() { setInstalled(true); setPrompt(null); }
+    function onInstalled() {
+      try { localStorage.setItem(INSTALLED_KEY, "1"); } catch { /* storage can be disabled */ }
+      setInstalled(true);
+      setPrompt(null);
+    }
+    function onDisplayChange() { if (isStandalone()) setInstalled(true); }
+
+    if (isStandalone()) {
+      setInstalled(true);
+      return;
+    }
+    try {
+      if (localStorage.getItem(INSTALLED_KEY) === "1") {
+        setInstalled(true);
+        return;
+      }
+    } catch { /* storage can be disabled */ }
+
+    const media = window.matchMedia?.("(display-mode: standalone)");
+    media?.addEventListener?.("change", onDisplayChange);
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
+      media?.removeEventListener?.("change", onDisplayChange);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };

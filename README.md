@@ -12,6 +12,10 @@ cp .env.example .env.local   # fill in your Supabase URL + anon key
 npm run dev
 ```
 
+Requires **Node.js 22.12+** (see `.nvmrc`; Node 24 recommended). Older Node releases cannot load
+an ESM dependency used by Tailwind 4 and will fail the build with
+`require() of ES Module ... magic-string not supported`.
+
 Open <http://localhost:3000>. The app requires Supabase credentials; there is no local mock mode.
 
 ## Supabase dashboard setup (step by step)
@@ -52,11 +56,10 @@ returned in public queries.
 
 ## Build note
 
-`npx tsc --noEmit` passes and `next build --experimental-build-mode=compile` completes. A full
-`next build` on Next.js 16.4.6 currently fails while prerendering Next's own synthetic
-`/_global-error` page with `TypeError: Cannot read properties of null (reading 'useContext')`.
-This is a known framework issue (not application code) and also occurs with the default error
-page removed. Use the compile-mode command until a patched Next.js is available.
+`npx tsc --noEmit` and a full `npm run build` both pass on Node 24 and Next.js 16.4.6, including
+prerendering of the synthetic `/_global-error` page. The older note about a `useContext` failure
+was environment-specific and no longer applies. On Node 22.11 or older, either upgrade Node or run
+the build with `NODE_OPTIONS=--experimental-require-module npm run build`.
 
 ## Stack and folders
 
@@ -84,8 +87,39 @@ Extra dashboard steps:
   allowed domains are in `app_config` → `campus_email_domains`.
 - Schedule `select public.expire_offers()` (Supabase Cron or external scheduler) for 48-hour
   offer expiry.
-- In-app notifications are implemented. Browser push (service worker + VAPID) and the 15-minute
-  unread-email digest (scheduled Edge Function) are not part of this build.
+- In-app notifications and browser push are implemented (see below). The 15-minute unread-email
+  digest (scheduled Edge Function) is not part of this build.
+
+## Browser push notifications
+
+Run `supabase/migrations/0017_web_push.sql` after 0016. It adds `push_subscriptions` (owner-only
+RLS, written via `save_push_subscription` / `remove_push_subscription`), a `push_sent_at` marker on
+`notifications`, and a partial index for the pending queue.
+
+1. Generate VAPID keys once: `npm run vapid:keys`. Put them in `.env.local` as
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` address).
+2. Add `SUPABASE_SERVICE_ROLE_KEY` (server-only — never prefix it with `NEXT_PUBLIC_`) and a long
+   random `CRON_SECRET`.
+3. In Profile, turn on **Browser notifications**. The app asks for permission, registers `/sw.js`,
+   subscribes with the VAPID key and saves the subscription for that account. Turning it off
+   removes the subscription.
+4. Schedule `/api/push/send` every 1–5 minutes. Both `GET` (Vercel Cron) and `POST` (GitHub
+   Actions, cron-job.org) are accepted. It requires `Authorization: Bearer $CRON_SECRET`, reads
+   unsent notifications from the last 24 hours using the service role, sends them through the
+   service worker, and marks them delivered. Stale subscriptions (410/404) are deleted
+   automatically.
+
+   The repository includes `.github/workflows/push.yml`, which calls the endpoint every 5
+   minutes. Set the `CRON_URL` (your `/api/push/send` URL) and `CRON_SECRET` repository secrets.
+   No `vercel.json` cron block is committed: on plans without sub-daily Vercel Cron, even a valid
+   application can fail deployment because the schedule itself isn't permitted. **If** your Vercel
+   plan allows it, use Vercel Cron instead with a `vercel.json` containing
+   `{ "crons": [{ "path": "/api/push/send", "schedule": "*/5 * * * *" }] }`; Vercel sends the
+   bearer header automatically when a `CRON_SECRET` project variable exists. Don't enable two
+   schedulers long-term.
+
+Without VAPID keys the toggle still enables in-app/realtime notifications, with a note that push
+delivery is not configured. Nothing is sent while the user has notifications switched off.
 
 ## Test checklist
 
@@ -107,6 +141,9 @@ Extra dashboard steps:
 16. Suspended user sees the banner and cannot post/message; banned user cannot log in.
 17. Admin opens a reported conversation → audit log records the view; admins cannot search chats.
 18. Super admin exports the audit log as CSV.
+19. Turn on Browser notifications, close the tab, send a message from another account → a push
+    notification arrives; clicking it opens the conversation. Turn notifications off → no further
+    push arrives.
 
 ## Role-based access control (admin area)
 
@@ -161,7 +198,9 @@ then `supabase/migrations/0012_verification_reminders.sql` (bell reminders for u
 then `supabase/migrations/0013_approver_document_access.sql` (super admin sees submitted ID details),
 `supabase/migrations/0014_credential_fields.sql` (phone/student/Kenyan ID details),
 `supabase/migrations/0015_account_deletion.sql` (user-initiated account deletion),
-and `supabase/migrations/0016_verification_consent.sql` (recorded consent for verification data).
+`supabase/migrations/0016_verification_consent.sql` (recorded consent for verification data),
+`supabase/migrations/0017_web_push.sql` (browser push subscriptions and delivery tracking),
+and `supabase/migrations/0018_verification_hardening.sql` (server-only phone/campus OTP RPCs).
 In plain English 0004:
 
 - Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.
@@ -209,7 +248,10 @@ the server compares hashes and refuses approval if they do not match. Reviews ar
    AFRICASTALKING_API_KEY=your_api_key
    AFRICASTALKING_SENDER=MSUSTORE
    OTP_HASH_SALT=change-this-long-random-string
+   OTP_SECRET=change-this-long-random-string
    ```
+   Both salts must be set in production — verification fails closed when they are missing. Codes
+   and their hashes are generated on the server; clients can only submit the plain code.
 6. Restart the server. Users enter `+254712345678`; the app converts it to the format the provider
    needs. For production, fund the account — each OTP costs one SMS credit.
 

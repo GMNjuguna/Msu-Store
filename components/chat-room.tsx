@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -104,6 +105,7 @@ export function ChatRoom({
 
   const router = useRouter();
   const refreshTimer = useRef<number | null>(null);
+  const channelRef = useRef<RealtimeChannel | null>(null);
   function refreshCounts() {
     if (refreshTimer.current) window.clearTimeout(refreshTimer.current);
     refreshTimer.current = window.setTimeout(() => router.refresh(), 400);
@@ -117,6 +119,7 @@ export function ChatRoom({
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase.channel(`conversation-${conversationId}`, { config: { presence: { key: currentUserId } } });
+    channelRef.current = channel;
 
     channel
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` }, (payload) => {
@@ -134,9 +137,17 @@ export function ChatRoom({
           readAt: (row.read_at as string | null) ?? null,
           createdAt: row.created_at as string,
         };
-        setMessages((current) => current.some((item) => item.id === message.id || item.id.startsWith("temp-") && item.body === message.body && item.senderId === message.senderId)
-          ? current.map((item) => (item.id.startsWith("temp-") && item.body === message.body ? message : item))
-          : [...current, message]);
+        setMessages((current) => {
+          if (current.some((item) => item.id === message.id)) return current;
+          // Consume only one matching optimistic entry so two identical quick
+          // messages don't share the same real id as React keys.
+          const tempIndex = current.findIndex((item) =>
+            item.id.startsWith("temp-") && item.body === message.body && item.senderId === message.senderId,
+          );
+          return tempIndex >= 0
+            ? current.map((item, index) => (index === tempIndex ? message : item))
+            : [...current, message];
+        });
         if (message.senderId !== currentUserId) {
           void markConversationReadAction(conversationId).finally(refreshCounts);
         }
@@ -165,7 +176,10 @@ export function ChatRoom({
     channel.subscribe(async (status) => {
       if (status === "SUBSCRIBED") await channel.track({ user_id: currentUserId, typing: false });
     });
-    return () => { void supabase.removeChannel(channel); };
+    return () => {
+      channelRef.current = null;
+      void supabase.removeChannel(channel);
+    };
   }, [conversationId, currentUserId]);
 
   useEffect(() => {
@@ -174,11 +188,14 @@ export function ChatRoom({
   }, [messages.length, showJump]);
 
   function broadcastTyping(value: boolean) {
-    const supabase = createClient();
     const now = Date.now();
     if (now - lastTyping.current < 1200) return;
     lastTyping.current = now;
-    void supabase.channel(`conversation-${conversationId}`).send({ type: "broadcast", event: "typing", payload: { userId: currentUserId, typing: value } });
+    // Reuse the subscribed channel; creating one per keystroke leaks channels.
+    void channelRef.current?.send({
+      type: "broadcast", event: "typing",
+      payload: { userId: currentUserId, typing: value },
+    });
   }
 
   async function deliver(body: string, imageUrls: string[], replyId?: string, tempId?: string) {
