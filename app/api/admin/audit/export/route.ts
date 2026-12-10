@@ -4,7 +4,9 @@ import { listAuditLogs, requireSuperAdmin } from "@/lib/admin";
 export const runtime = "nodejs";
 
 function csvCell(value: unknown): string {
-  const text = value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+  let text = value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+  // A quoted cell is still evaluated as a formula by spreadsheet apps.
+  if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 

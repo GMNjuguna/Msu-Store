@@ -17,12 +17,18 @@ export function NotificationListener({ userId, enabled }: { userId: string; enab
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        (payload) => {
+        async (payload) => {
           const row = payload.new as { title?: string; body?: string };
           // Refresh server data so the inbox bell and notification panel update.
           router.refresh();
           try {
-            if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            // If a push subscription exists, the service worker shows the
+            // notification — do not show a second one in this open tab.
+            const registration = "serviceWorker" in navigator
+              ? await navigator.serviceWorker.getRegistration()
+              : undefined;
+            const subscription = await registration?.pushManager.getSubscription();
+            if (!subscription && typeof Notification !== "undefined" && Notification.permission === "granted") {
               new Notification(row.title || "Msu Store", { body: row.body || "You have a new notification." });
             }
           } catch {

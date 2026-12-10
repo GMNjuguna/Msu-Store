@@ -719,38 +719,8 @@ export async function notify(input: {
   });
 }
 
-export async function createCampusVerification(input: {
-  userId: string; email: string; codeHash: string; expiresAt: string;
-}): Promise<void> {
-  const supabase = await createClient();
-  await supabase.from("campus_verifications").delete().eq("user_id", input.userId);
-  const { error } = await supabase.from("campus_verifications").insert({
-    user_id: input.userId, email: input.email, code_hash: input.codeHash, expires_at: input.expiresAt,
-  });
-  if (error) throw error;
-}
-
-export async function getCampusVerification(userId: string): Promise<Row | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("campus_verifications").select("*")
-    .eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (error) throw error;
-  return data as Row | null;
-}
-
-export async function updateCampusVerification(id: string, patch: Row): Promise<void> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("campus_verifications").update(patch).eq("id", id);
-  if (error) throw error;
-}
-
-export async function markProfileVerified(userId: string, email: string): Promise<void> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("profiles")
-    .update({ verified_at: new Date().toISOString(), campus_email: email })
-    .eq("id", userId);
-  if (error) throw error;
-}
+// Campus verification is handled in app/actions/chat.ts through the
+// service-role RPCs in migration 0018; the OTP hash is never sent to a client.
 
 export async function createReport(input: {
   reporterId: string;

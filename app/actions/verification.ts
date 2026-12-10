@@ -1,11 +1,12 @@
 "use server";
 
-import { randomUUID, createHash } from "node:crypto";
+import { randomInt, randomUUID, createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { getCurrentUser } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/security";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cleanText } from "@/lib/validate";
 import { deliverOtp } from "@/lib/otp-delivery";
@@ -15,7 +16,11 @@ const OTP_MINUTES = 10;
 const ID_TYPES = ["national_id", "passport", "student_id", "driving_licence"];
 
 function hash(value: string): string {
-  const salt = process.env.OTP_HASH_SALT || "msu-store-local-salt";
+  const salt = process.env.OTP_HASH_SALT;
+  if (!salt) {
+    if (process.env.NODE_ENV === "production") throw new Error("Server configuration error: OTP_HASH_SALT is missing.");
+    return createHash("sha256").update(`dev:${value.trim().toLowerCase()}`).digest("hex");
+  }
   return createHash("sha256").update(`${salt}:${value.trim().toLowerCase()}`).digest("hex");
 }
 
@@ -42,11 +47,13 @@ export async function requestPhoneOtpAction(phoneRaw: string): Promise<VerifyRes
     return { ok: false, error: "Too many codes requested. Try again in an hour." };
   }
 
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = String(randomInt(100000, 1000000));
   const expires = new Date(Date.now() + OTP_MINUTES * 60_000).toISOString();
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("save_phone_otp", {
-    p_phone: phone, p_hash: hash(code), p_expires: expires,
+  // The hash is generated here and never sent to the browser. Only the
+  // service role may call the OTP RPCs (migration 0018).
+  const admin = createAdminClient();
+  const { error } = await admin.rpc("save_phone_otp", {
+    p_user_id: user.id, p_phone: phone, p_hash: hash(code), p_expires: expires,
   });
   if (error) return { ok: false, error: error.message };
 
@@ -77,8 +84,10 @@ export async function verifyPhoneOtpAction(phoneRaw: string, codeRaw: string): P
   const code = codeRaw.replace(/\D/g, "");
   if (!phone || !/^\d{6}$/.test(code)) return { ok: false, error: "Enter the 6-digit code." };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("check_phone_otp", { p_phone: phone, p_hash: hash(code) });
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("check_phone_otp", {
+    p_user_id: user.id, p_phone: phone, p_hash: hash(code),
+  });
   if (error) return { ok: false, error: error.message };
   const result = String(data);
   if (result === "verified") {

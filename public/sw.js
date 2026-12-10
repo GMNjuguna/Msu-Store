@@ -1,4 +1,4 @@
-const CACHE = "msu-store-v3";
+const CACHE = "msu-store-v4";
 const CORE = ["/", "/icon.svg?v=3", "/site.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -45,5 +45,43 @@ self.addEventListener("fetch", (event) => {
       }
       return response;
     })),
+  );
+});
+
+// Web Push: show the notification sent by /api/push/send, even with no tab open.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === "string" ? data.title : "Msu Store";
+  const body = typeof data.body === "string" ? data.body : "You have a new notification.";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icon-192.png",
+      badge: "/favicon.ico",
+      tag: typeof data.tag === "string" ? data.tag : "msu-store-notification",
+      data: { url: typeof data.url === "string" ? data.url : "/inbox" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  // Only ever navigate within our own origin, even if payload data is tampered with.
+  const target = new URL((event.notification.data && event.notification.data.url) || "/inbox", self.location.origin);
+  const destination = target.pathname + target.search + target.hash;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          return client.focus().then(() => (typeof client.navigate === "function" ? client.navigate(destination) : undefined));
+        }
+      }
+      return self.clients.openWindow ? self.clients.openWindow(destination) : undefined;
+    }),
   );
 });

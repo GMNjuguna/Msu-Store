@@ -1,16 +1,18 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireUser } from "@/lib/auth";
 import {
   acceptOffer, completeDeal, counterOffer, deleteMessage, editMessage, getConversation,
-  makeOffer, makeReview, markConversationRead, markNotificationRead, markProfileVerified, notify, proposeMeetup, releaseReservation,
-  setConversationSetting, touchLastSeen, updateMeetup, updateCampusVerification,
-  createCampusVerification, getCampusVerification, withdrawOffer, listDeals,
+  makeOffer, makeReview, markConversationRead, markNotificationRead, notify, proposeMeetup, releaseReservation,
+  setConversationSetting, touchLastSeen, updateMeetup, withdrawOffer, listDeals,
 } from "@/lib/data";
 import { clientIp, rateLimit } from "@/lib/security";
-import { hashSecret, verifySecret } from "@/lib/security-otp";
+import { hashSecret } from "@/lib/security-otp";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { cleanText } from "@/lib/validate";
 
@@ -99,6 +101,9 @@ export async function makeOfferAction(_prev: ActionState, form: FormData): Promi
   if (await allow(`offer:${ip}`, 20, HOUR)) return { error: "Too many offers. Try again later." };
   const conversation = await getConversation(conversationId, user.id);
   if (!conversation?.product) return { error: "Conversation not found." };
+  // A client must not be able to attach an offer to a different listing:
+  // accept_offer reserves and later sells whatever product_id it is given.
+  if (productId !== conversation.product.id) return { error: "That product is not part of this conversation." };
   if (amount > Number(conversation.product.price)) return { error: "Offer cannot be higher than the listing price." };
   try {
     const offer = await makeOffer({ conversationId, productId, madeBy: user.id, amount, note });
@@ -247,20 +252,22 @@ export async function requestCampusCodeAction(_prev: ActionState, form: FormData
   const ip = clientIp(await headers());
   if (await allow(`campus:${ip}`, 5, HOUR)) return { error: "Too many requests. Try again later." };
 
-  const supabase = await import("@/lib/supabase/server");
-  const client = await supabase.createClient();
+  const client = await createClient();
   const { data: config } = await client.from("app_config").select("value").eq("key", "campus_email_domains").maybeSingle();
   const domains: string[] = Array.isArray(config?.value) ? config.value : [];
   const domain = email.split("@")[1] ?? "";
-  if (domains.length && !domains.some((item) => domain.endsWith(item))) {
+  // Match on a full label boundary: "evilac.ke" must not pass as "ac.ke".
+  if (domains.length && !domains.some((item) => domain === item || domain.endsWith(`.${item}`))) {
     return { error: "Use a recognised campus email domain." };
   }
 
-  const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
-  await createCampusVerification({
-    userId: user.id, email, codeHash: hashSecret(code),
-    expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const admin = createAdminClient();
+  const { error } = await admin.rpc("create_campus_verification", {
+    p_user_id: user.id, p_email: email, p_hash: hashSecret(code),
+    p_expires: new Date(Date.now() + 10 * 60_000).toISOString(),
   });
+  if (error) return { error: error.message };
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { error: "Campus email delivery is not configured yet." };
@@ -281,17 +288,27 @@ export async function requestCampusCodeAction(_prev: ActionState, form: FormData
 export async function verifyCampusCodeAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireUser();
   const code = cleanText(form.get("code"), 6).replace(/\D/g, "");
-  const record = await getCampusVerification(user.id);
-  if (!record || !/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code." };
-  if (record.used || record.expires_at <= new Date().toISOString() || record.attempts >= 5) {
-    return { error: "That code has expired. Request a new one." };
+  if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code." };
+  const ip = clientIp(await headers());
+  if (await allow(`campus-verify:${ip}`, 10, HOUR)) return { error: "Too many attempts. Try again later." };
+
+  // The stored hash never leaves the server; the RPC compares and writes the
+  // verified badge atomically (migration 0018).
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("check_campus_verification", {
+    p_user_id: user.id, p_hash: hashSecret(code),
+  });
+  if (error) return { error: error.message };
+  const result = String(data);
+  if (result === "verified") {
+    revalidatePath("/profile");
+    return { ok: true };
   }
-  if (!verifySecret(code, record.code_hash as string)) {
-    await updateCampusVerification(record.id as string, { attempts: (record.attempts as number) + 1 });
-    return { error: "That code is not right. Try again." };
-  }
-  await updateCampusVerification(record.id as string, { used: true });
-  await markProfileVerified(user.id, record.email as string);
-  revalidatePath("/profile");
-  return { ok: true };
+  const messages: Record<string, string> = {
+    invalid: "That code is not right. Try again.",
+    expired: "That code expired. Request a new one.",
+    too_many: "Too many attempts. Request a new code.",
+    not_found: "No code found. Request a new one.",
+  };
+  return { error: messages[result] || "Could not verify that code." };
 }
