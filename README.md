@@ -107,11 +107,16 @@ RLS, written via `save_push_subscription` / `remove_push_subscription`), a `push
    Actions, cron-job.org) are accepted. It requires `Authorization: Bearer $CRON_SECRET`, reads
    unsent notifications from the last 24 hours using the service role, sends them through the
    service worker, and marks them delivered. Stale subscriptions (410/404) are deleted
-   automatically. Vercel Cron sends the bearer header automatically when a `CRON_SECRET` project
-   variable exists — add a `vercel.json` with
-   `{ "crons": [{ "path": "/api/push/send", "schedule": "*/5 * * * *" }] }`. If your plan only
-   allows a daily cron, use the included `.github/workflows/push.yml` instead and set the
-   `CRON_URL` and `CRON_SECRET` repository secrets.
+   automatically.
+
+   The repository includes `.github/workflows/push.yml`, which calls the endpoint every 5
+   minutes. Set the `CRON_URL` (your `/api/push/send` URL) and `CRON_SECRET` repository secrets.
+   No `vercel.json` cron block is committed: on plans without sub-daily Vercel Cron, even a valid
+   application can fail deployment because the schedule itself isn't permitted. **If** your Vercel
+   plan allows it, use Vercel Cron instead with a `vercel.json` containing
+   `{ "crons": [{ "path": "/api/push/send", "schedule": "*/5 * * * *" }] }`; Vercel sends the
+   bearer header automatically when a `CRON_SECRET` project variable exists. Don't enable two
+   schedulers long-term.
 
 Without VAPID keys the toggle still enables in-app/realtime notifications, with a note that push
 delivery is not configured. Nothing is sent while the user has notifications switched off.
