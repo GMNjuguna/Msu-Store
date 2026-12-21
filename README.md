@@ -192,7 +192,7 @@ then `supabase/migrations/0006_guest_support.sql` (adds `submit_support_ticket()
 and `supabase/migrations/0007_adverts.sql` (admin-managed advert carousel), then
 `supabase/migrations/0008_media_notifications_seasons.sql` (poster/support uploads and notification preference),
 then `supabase/migrations/0009_terms_and_ai.sql` (terms acceptance and role-scoped AI context),
-then `supabase/migrations/0010_phone_identity_verification.sql` (phone OTP and private ID documents),
+then `supabase/migrations/0010_phone_identity_verification.sql` (private ID documents; phone OTP RPCs are unused),
 then `supabase/migrations/0011_verification_notifications.sql` (verification status notifications),
 then `supabase/migrations/0012_verification_reminders.sql` (bell reminders for unfinished verification),
 then `supabase/migrations/0013_approver_document_access.sql` (super admin sees submitted ID details),
@@ -200,7 +200,7 @@ then `supabase/migrations/0013_approver_document_access.sql` (super admin sees s
 `supabase/migrations/0015_account_deletion.sql` (user-initiated account deletion),
 `supabase/migrations/0016_verification_consent.sql` (recorded consent for verification data),
 `supabase/migrations/0017_web_push.sql` (browser push subscriptions and delivery tracking),
-and `supabase/migrations/0018_verification_hardening.sql` (server-only phone/campus OTP RPCs).
+and `supabase/migrations/0018_verification_hardening.sql` (server-only OTP RPCs; phone OTP is unused).
 In plain English 0004:
 
 - Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.
@@ -222,46 +222,34 @@ Optional manual test script: `supabase/tests/access_control_test.sql` (run with 
 
 Brevo works too: host `smtp-brevo.com`, port `465`, username = your Brevo login, password = SMTP key.
 
-### Phone and identity verification
-Profile → Account verification sends a 6-digit phone code by **SMS only** (Africa's Talking or
-Twilio). The code is hashed server-side and never stored in plain text. Without provider env vars,
-development logs the code and shows it in the UI; production returns an error instead. WhatsApp is
-used only for the public support link in the footer, never for OTP delivery.
+### Free verification (no SMS)
+Verification is now **document-based and free**. In **Profile → Verify your identity** a user enters
+their full name, phone number (as a contact detail only, no code is sent), student ID or Kenyan ID
+number, consents to processing, and uploads a photo of the document from camera or gallery. The
+photo goes to a **private** bucket (`kyc-documents`); only the owner and authorised admins can read
+it. The system stores a hash of the document number for matching. **Super Admin → Identity checks**
+shows the document and the submitted details; to approve, the reviewer types the full ID number
+from the document and the server compares hashes before allowing approval. Reviews are audited.
 
-Users may submit an ID photo plus the name and document number. The photo goes to a **private**
-bucket (`kyc-documents`); only the owner and authorised admins can read it. The system stores a hash
-of the document number and the last four digits. **Super Admin → Identity checks** shows the
-document and requires the reviewer to type the full ID number from the document before approval —
-the server compares hashes and refuses approval if they do not match. Reviews are audited.
+No SMS or WhatsApp OTP is sent by this application. Email OTP for sign-up/reset still uses
+Supabase Auth SMTP (Gmail). WhatsApp in the footer is only a support link.
 
-### Getting Africa's Talking SMS credentials
-1. Sign up at **https://africastalking.com** and verify your account and email.
-2. In the welcome questionnaire, select **Notifications** (our app uses the SMS messaging API).
-   **Verifications** can also be selected for future use, but is not required for our implementation.
-   Skip Reseller, Customer Care and Marketing Campaigns unless you plan to use them.
-3. Once inside the dashboard, open **SMS → API Key** and create/copy your API key. Your app
-   username is shown on the same page (use the live app username, not `sandbox`, for real users).
-4. Create a Sender ID such as `MSUSTORE` under **SMS → Sender IDs** if required by your account.
-5. Add to `.env.local` (never commit):
-   ```bash
-   AFRICASTALKING_USERNAME=your_username
-   AFRICASTALKING_API_KEY=your_api_key
-   AFRICASTALKING_SENDER=MSUSTORE
-   OTP_HASH_SALT=change-this-long-random-string
-   OTP_SECRET=change-this-long-random-string
-   ```
-   Both salts must be set in production — verification fails closed when they are missing. Codes
-   and their hashes are generated on the server; clients can only submit the plain code.
-6. Restart the server. Users enter `+254712345678`; the app converts it to the format the provider
-   needs. For production, fund the account — each OTP costs one SMS credit.
+Verification events create in-app notifications (credentials awaiting verification, validated, or
+rejected). These appear in the Inbox bell and, when the user has enabled browser notifications on
+Profile, as desktop and web-push notifications too.
 
-Twilio can be used instead with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER`.
-Nothing is sent until one of these providers is configured — without them the app only shows a
-development code locally. Email OTP for sign-up/reset is separate and still uses Supabase Auth SMTP.
-
-Verification events create in-app notifications (phone verified, credentials awaiting verification,
-validated, or rejected). These appear in the Inbox bell and, when the user has enabled browser
-notifications on Profile, as desktop notifications too.
+### Getting a Resend API key (for support emails)
+1. Open **https://resend.com** and sign up / log in with your email.
+2. Verify your account email if prompted.
+3. In the left menu open **API Keys** → click **Create API Key**.
+4. Name it `msu-store`, choose **Sending access**, select all permissions if asked, then **Create**.
+5. Copy the key — it starts with `re_` and is shown only once. Store it as `RESEND_API_KEY` in
+   Vercel (Secret) and never commit it.
+6. To send to addresses other than your own Resend signup email, open **Domains** → **Add Domain**,
+   enter your domain, add the DNS records Resend shows, wait for **Verified**, then set
+   `EMAIL_FROM=Msu Store <support@your-verified-domain>` in Vercel.
+7. Restart/redeploy after changing variables. The app sends a copy of each support ticket to
+   `masenostore@gmail.com`; without Resend config, tickets still save and appear in Admin → Support.
 
 ### Going live / Play Store
 - Deploy with HTTPS. The web manifest and `public/sw.js` make the app installable as a PWA.
