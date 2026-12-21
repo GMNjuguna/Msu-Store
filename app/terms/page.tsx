@@ -6,38 +6,74 @@ export default function TermsPage() {
   return (
     <div className="mx-auto max-w-3xl p-4 md:p-6">
       <h1 className="text-2xl font-bold">Terms of Service</h1>
-      <p className="mt-1 text-[11px] text-muted">Last updated: November 2026</p>
+      <p className="mt-1 text-[11px] text-muted">Last updated: December 2026</p>
       <div className="card mt-4 space-y-4 p-5 text-xs leading-relaxed">
         <p>
           Msu Store connects students who want to buy and sell items on campus. By creating an
-          account you agree to use your real identity, post accurate item details, and treat other
-          members respectfully. You must accept these terms when you sign up.
+          account you agree to these terms. They are governed by the laws of the Republic of Kenya.
+          This is a plain-language summary, not legal advice.
         </p>
-        <p className="font-semibold">Account verification</p>
+
+        <p className="font-semibold">1. Who may use Msu Store</p>
         <p>
-          You may be asked to verify a phone number with a one-time code and to submit an ID document
-          to confirm your identity. Documents are used only for verification, are kept private, and
-          are never shared with other users. The super admin can view the document and the details
-          you entered for manual verification. Providing false details or someone else&apos;s document
-          may lead to rejection, suspension or a ban. Super admins can access verification data for
-          legitimate moderation and audit purposes. You may delete your account at any time from
-          your profile page. Meetings and payments are your own responsibility — meet in public and
-          never send money in advance.
+          You must be a student or a member of the campus community, use your real name, and provide
+          accurate details. You must be 18 or older, or have guardian consent where the law requires
+          it. One person may not operate multiple accounts to evade moderation.
         </p>
-        <p className="font-semibold">Marketplace rules</p>
+
+        <p className="font-semibold">2. Verification and your documents</p>
         <p>
-          Prohibited items, misleading listings, harassment and scams may be removed and can lead to a
-          warning, suspension or ban. Moderators keep an audit record of actions taken. Reviews can
-          only be left after a completed deal and must reflect a real experience.
+          You may be asked to verify your identity with a phone number, student ID or Kenyan ID and
+          a document photo. Documents are used only for verification, are kept private, and are never
+          shown to other users. The super admin may view them for manual review. If your documents
+          do not comply with these rules, your active listings may be withdrawn until verification
+          is completed, and you will be notified in the app and by push notification.
         </p>
-        <p className="font-semibold">Meetings and payments</p>
+
+        <p className="font-semibold">3. Prohibited items and conduct</p>
         <p>
-          Meet in public places and inspect items before paying. Msu Store provides the marketplace
-          and chat tools but does not handle payments or guarantee private arrangements between
-          users. Report problems from the item page or chat so we can review them.
+          Do not list illegal items, drugs, weapons, counterfeit goods, stolen property, regulated
+          medicines, live animals, or anything that infringes another person&apos;s rights. Do not
+          impersonate others, harass members, post misleading photos or prices, or arrange scams.
+          We may hide or remove listings, suspend or ban accounts, and keep an audit record.
         </p>
+
+        <p className="font-semibold">4. Meetings and payments</p>
         <p>
-          Questions? Use the Contact support button or email{" "}
+          Msu Store provides the marketplace and chat tools but does not hold money, process
+          payments, or guarantee private arrangements between users. Meet in public campus places,
+          inspect items before paying, and never send money in advance. You are responsible for your
+          own transactions. Where a posting fee is introduced, it will be charged only under the
+          rules published in the app and never for items below the stated free threshold.
+        </p>
+
+        <p className="font-semibold">5. Your consumer rights</p>
+        <p>
+          Under Kenya&apos;s Consumer Protection Act, you have the right to accurate information,
+          fair treatment, and to be protected from unfair or misleading trade practices. Sellers
+          must describe items honestly. If you have a dispute, contact us through the app first; you
+          may also seek redress from the relevant Kenyan authority.
+        </p>
+
+        <p className="font-semibold">6. Your data and privacy</p>
+        <p>
+          We handle personal data in line with Article 31 of the Constitution of Kenya and the Data
+          Protection Act, 2019. You have rights to be informed, to access, to correct, to object,
+          and to deletion. See our Privacy Policy. You may complain to the Office of the Data
+          Protection Commissioner (ODPC) in Kenya.
+        </p>
+
+        <p className="font-semibold">7. Reviews and intellectual property</p>
+        <p>
+          Reviews may only be left after a completed deal and must be honest. Product photos and
+          text remain yours, but you give Msu Store permission to display them to other users so
+          the marketplace can work. Do not upload content you do not own.
+        </p>
+
+        <p className="font-semibold">8. Changes and contact</p>
+        <p>
+          We may update these terms as the service grows. Continued use means you accept updates.
+          Questions? Use Contact support or email{" "}
           <a className="text-accent underline" href="mailto:masenostore@gmail.com">masenostore@gmail.com</a>.
         </p>
         <Link href="/" className="btn btn-ghost mt-2">Back to Marketplace</Link>

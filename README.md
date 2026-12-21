@@ -200,7 +200,8 @@ then `supabase/migrations/0013_approver_document_access.sql` (super admin sees s
 `supabase/migrations/0015_account_deletion.sql` (user-initiated account deletion),
 `supabase/migrations/0016_verification_consent.sql` (recorded consent for verification data),
 `supabase/migrations/0017_web_push.sql` (browser push subscriptions and delivery tracking),
-and `supabase/migrations/0018_verification_hardening.sql` (server-only OTP RPCs; phone OTP is unused).
+`supabase/migrations/0018_verification_hardening.sql` (server-only OTP RPCs; phone OTP is unused),
+and `supabase/migrations/0019_document_noncompliance_withdrawal.sql` (withdraw listings when documents are rejected).
 In plain English 0004:
 
 - Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.
@@ -250,6 +251,18 @@ Profile, as desktop and web-push notifications too.
    `EMAIL_FROM=Msu Store <support@your-verified-domain>` in Vercel.
 7. Restart/redeploy after changing variables. The app sends a copy of each support ticket to
    `masenostore@gmail.com`; without Resend config, tickets still save and appear in Admin → Support.
+
+### Kenya compliance checklist (to complete as a business)
+These are registrations/approvals to arrange outside the codebase, with a Kenyan lawyer/accountant:
+
+- **Business registration** — register the business name/company with the **eCitizen / Registrar of Companies** (form CR12/certificate).
+- **Tax** — obtain a **KRA PIN** and register for VAT/income tax as applicable; issue receipts if fees are charged.
+- **Data protection** — register with the **Office of the Data Protection Commissioner (ODPC)** as a data controller/handler; keep a privacy notice, consent records and breach procedure (Data Protection Act, 2019; Constitution Article 31).
+- **Consumer protection** — comply with the **Consumer Protection Act, 2019** (accurate listings, fair terms, complaint handling).
+- **Counterfeit/IP** — comply with the **Anti-Counterfeit Act**; prohibit counterfeit goods and handle takedown notices.
+- **Cybercrime** — comply with the **Computer and Cybercrimes Act, 2019** (report serious incidents to the relevant authority).
+- **Payments** — if charging posting fees, use a licensed payment provider (M-Pesa Daraja / bank / card) and do not store card details yourself.
+- **Play Store / app** — Google Play developer account, privacy policy URL, data-safety declaration, and app signing key.
 
 ### Going live / Play Store
 - Deploy with HTTPS. The web manifest and `public/sw.js` make the app installable as a PWA.
