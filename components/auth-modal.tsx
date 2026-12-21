@@ -15,6 +15,7 @@ import {
 } from "@/app/actions/auth";
 import { startChatAction } from "@/app/actions/products";
 import type { AuthIntent } from "@/components/auth-provider";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { Check, ChevronLeft, X } from "@/components/icons";
 import { OtpInput } from "@/components/otp-input";
 import { PasswordField } from "@/components/password-field";
@@ -299,6 +300,7 @@ export function AuthModal({
           {message && <p className="form-ok mb-3">{message}</p>}
 
           {step === "login" && (
+            <>
             <form
               className="space-y-2.5"
               onSubmit={(event) => {
@@ -318,9 +320,15 @@ export function AuthModal({
                 New here? <button type="button" onClick={() => switchTo("signup")} className="font-semibold text-accent">Create an account</button>
               </p>
             </form>
+            <div className="my-1 flex items-center gap-2 text-[10px] text-muted">
+              <span className="h-px flex-1 bg-[var(--app-border)]" /> or <span className="h-px flex-1 bg-[var(--app-border)]" />
+            </div>
+            <GoogleSignInButton />
+            </>
           )}
 
           {step === "signup" && (
+            <>
             <form
               className="space-y-2.5"
               onSubmit={(event) => {
@@ -385,6 +393,11 @@ export function AuthModal({
                 Already have an account? <button type="button" onClick={() => switchTo("login")} className="font-semibold text-accent">Log in</button>
               </p>
             </form>
+            <div className="my-1 flex items-center gap-2 text-[10px] text-muted">
+              <span className="h-px flex-1 bg-[var(--app-border)]" /> or <span className="h-px flex-1 bg-[var(--app-border)]" />
+            </div>
+            <GoogleSignInButton label="Sign up with Google" />
+            </>
           )}
 
           {step === "verify" && (

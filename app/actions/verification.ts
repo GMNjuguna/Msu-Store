@@ -1,18 +1,13 @@
 "use server";
 
-import { randomInt, randomUUID, createHash } from "node:crypto";
-import { headers } from "next/headers";
+import { randomUUID, createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { getCurrentUser } from "@/lib/auth";
-import { clientIp, rateLimit } from "@/lib/security";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cleanText } from "@/lib/validate";
-import { deliverOtp } from "@/lib/otp-delivery";
 import type { VerifyResult } from "@/lib/types";
 
-const OTP_MINUTES = 10;
 const ID_TYPES = ["national_id", "passport", "student_id", "driving_licence"];
 
 function hash(value: string): string {
@@ -24,85 +19,9 @@ function hash(value: string): string {
   return createHash("sha256").update(`${salt}:${value.trim().toLowerCase()}`).digest("hex");
 }
 
-function normalizePhone(raw: string): string | null {
-  const digits = raw.replace(/\D/g, "");
-  if (!digits) return null;
-  // Already international, e.g. 254712345678
-  if (digits.startsWith("254") && digits.length === 12) return `+${digits}`;
-  // Kenyan local format: 0712345678 or 712345678
-  let local = digits.startsWith("0") ? digits.slice(1) : digits;
-  if (local.length === 9 && /^[17]/.test(local)) return `+254${local}`;
-  if (local.length >= 10 && local.length <= 15) return `+${local}`;
-  return null;
-}
-
-export async function requestPhoneOtpAction(phoneRaw: string): Promise<VerifyResult> {
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "Please log in first." };
-  const phone = normalizePhone(phoneRaw);
-  if (!phone) return { ok: false, error: "Enter a valid phone number with country code, e.g. +254712345678." };
-
-  const ip = clientIp(await headers());
-  if (!rateLimit(`phone-otp:${ip}`, 5, 3_600_000).allowed) {
-    return { ok: false, error: "Too many codes requested. Try again in an hour." };
-  }
-
-  const code = String(randomInt(100000, 1000000));
-  const expires = new Date(Date.now() + OTP_MINUTES * 60_000).toISOString();
-  // The hash is generated here and never sent to the browser. Only the
-  // service role may call the OTP RPCs (migration 0018).
-  const admin = createAdminClient();
-  const { error } = await admin.rpc("save_phone_otp", {
-    p_user_id: user.id, p_phone: phone, p_hash: hash(code), p_expires: expires,
-  });
-  if (error) return { ok: false, error: error.message };
-
-  const delivery = await deliverOtp(phone, code);
-  if (!delivery.sent) {
-    // Development fallback is only used when NO provider is configured.
-    if (delivery.channel === "dev" && process.env.NODE_ENV === "development") {
-      return {
-        ok: true,
-        channel: "dev",
-        message: `Development only — no SMS provider is configured. Use code ${code}. It expires in ${OTP_MINUTES} minutes.`,
-        devCode: code,
-      };
-    }
-    return { ok: false, error: delivery.error || "We couldn't send your code." };
-  }
-  return {
-    ok: true,
-    channel: "sms",
-    message: `We sent a 6-digit code to ${phone} via SMS. It expires in ${OTP_MINUTES} minutes.`,
-  };
-}
-
-export async function verifyPhoneOtpAction(phoneRaw: string, codeRaw: string): Promise<VerifyResult> {
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "Please log in first." };
-  const phone = normalizePhone(phoneRaw);
-  const code = codeRaw.replace(/\D/g, "");
-  if (!phone || !/^\d{6}$/.test(code)) return { ok: false, error: "Enter the 6-digit code." };
-
-  const admin = createAdminClient();
-  const { data, error } = await admin.rpc("check_phone_otp", {
-    p_user_id: user.id, p_phone: phone, p_hash: hash(code),
-  });
-  if (error) return { ok: false, error: error.message };
-  const result = String(data);
-  if (result === "verified") {
-    revalidatePath("/profile");
-    return { ok: true, message: "Phone number verified. Thank you." };
-  }
-  const messages: Record<string, string> = {
-    invalid: "That code is not correct. Check the WhatsApp message and try again.",
-    expired: "That code expired. Request a new one.",
-    too_many: "Too many attempts. Request a new code.",
-    not_found: "No code found for that number. Request a new one.",
-  };
-  return { ok: false, error: messages[result] || "Could not verify that code." };
-}
-
+// Verification is free and document-based: users upload an ID, a moderator
+// reviews it, and results are delivered through in-app + web push notifications.
+// No SMS or WhatsApp OTP is sent by this application.
 export async function submitIdentityAction(form: FormData): Promise<VerifyResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Please log in first." };
