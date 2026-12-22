@@ -201,7 +201,8 @@ then `supabase/migrations/0013_approver_document_access.sql` (super admin sees s
 `supabase/migrations/0016_verification_consent.sql` (recorded consent for verification data),
 `supabase/migrations/0017_web_push.sql` (browser push subscriptions and delivery tracking),
 `supabase/migrations/0018_verification_hardening.sql` (server-only OTP RPCs; phone OTP is unused),
-and `supabase/migrations/0019_document_noncompliance_withdrawal.sql` (withdraw listings when documents are rejected).
+`supabase/migrations/0019_document_noncompliance_withdrawal.sql` (withdraw listings when documents are rejected),
+and `supabase/migrations/0020_neutral_verification_wording.sql` (neutral verification notifications + tracking).
 In plain English 0004:
 
 - Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.

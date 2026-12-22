@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { sendVerificationEmail } from "@/lib/email-notify";
 import { cleanText } from "@/lib/validate";
 import type { VerifyResult } from "@/lib/types";
 
@@ -19,8 +21,8 @@ function hash(value: string): string {
   return createHash("sha256").update(`${salt}:${value.trim().toLowerCase()}`).digest("hex");
 }
 
-// Verification is free and document-based: users upload an ID, a moderator
-// reviews it, and results are delivered through in-app + web push notifications.
+// Verification is free and document-based: users upload their ID details and
+// photo, and outcomes are delivered through in-app, push and email notifications.
 // No SMS or WhatsApp OTP is sent by this application.
 export async function submitIdentityAction(form: FormData): Promise<VerifyResult> {
   const user = await getCurrentUser();
@@ -66,7 +68,7 @@ export async function submitIdentityAction(form: FormData): Promise<VerifyResult
   });
   if (error) return { ok: false, error: error.message };
   revalidatePath("/profile");
-  return { ok: true, message: "Document submitted. A moderator will review it shortly." };
+  return { ok: true, message: "Details submitted. You'll be notified here and by email once verification is complete." };
 }
 
 export async function reviewIdentityAction(form: FormData): Promise<void> {
@@ -83,6 +85,25 @@ export async function reviewIdentityAction(form: FormData): Promise<void> {
     p_confirmed_hash: confirmedNumber ? hash(confirmedNumber) : "",
   });
   if (error) throw new Error(error.message);
+
+  // Send the result by email as well as in-app/push notifications.
+  try {
+    const admin = createAdminClient();
+    const { data: doc } = await admin.from("identity_documents").select("user_id").eq("id", id).maybeSingle();
+    if (doc?.user_id) {
+      const { data: authUser } = await admin.auth.admin.getUserById(doc.user_id);
+      if (authUser.user?.email && status !== "pending") {
+        await sendVerificationEmail({
+          to: authUser.user.email,
+          status: status === "verified" ? "validated" : "rejected",
+          note,
+        });
+      }
+    }
+  } catch (err) {
+    console.error("[msu-store] verification email skipped", (err as Error).message);
+  }
+
   revalidatePath("/admin/kyc");
   revalidatePath("/profile");
 }

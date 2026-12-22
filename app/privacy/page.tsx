@@ -18,10 +18,11 @@ export default function PrivacyPage() {
           If you choose to verify your identity, you submit your phone number, student ID or Kenyan
           ID number and a photo of a document. These are used only to confirm that you are a real
           student and to reduce scams. The document is stored in a <strong>private</strong> area —
-          it is never public, never shown to other users and never used for advertising. An
-          authorised super admin can view the document and the details you submitted for manual
-          review; every review is recorded in an audit log. We keep a hash of the ID number for
-          matching.
+          it is never public, never shown to other users and never used for advertising.
+          Verification is handled by Msu Store's verification process; we keep a hash of the ID
+          number for matching and record every status change. You can track whether your details
+          are pending, accepted or not accepted in your profile, and you receive notifications in
+          the app and by email.
         </p>
         <p className="font-semibold">What is shared</p>
         <p>
