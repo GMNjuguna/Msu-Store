@@ -14,6 +14,7 @@ import { SeasonDecor } from "@/components/season-decor";
 import { FooterGate } from "@/components/footer-gate";
 import { SupportModal } from "@/components/support-modal";
 import { TopBar } from "@/components/top-bar";
+import { ViewportSync } from "@/components/viewport-sync";
 import { getAppConfig } from "@/lib/admin";
 import { getCurrentUser, toViewer } from "@/lib/auth";
 import { listConversations, listNotifications } from "@/lib/data";
@@ -109,6 +110,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className={`${inter.variable} ${jakarta.variable} flex min-h-screen flex-col ${season ? `season-${season.theme}` : ""}`}>
         <PwaRegister />
+        <ViewportSync />
         <SeasonDecor theme={season?.theme} />
         {season && (
           <FestiveExperience

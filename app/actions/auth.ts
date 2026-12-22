@@ -156,6 +156,31 @@ export async function signInAction(_prev: ActionState, form: FormData): Promise<
   }
 }
 
+export async function changePasswordAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  if (!user || !user.email) return { error: "Please log in first." };
+  const current = cleanText(form.get("currentPassword"), 200);
+  const password = cleanText(form.get("password"), 200);
+  const confirm = cleanText(form.get("confirmPassword"), 200);
+  if (!current) return { error: "Enter your current password." };
+  if (password !== confirm) return { error: "New passwords do not match." };
+
+  const supabase = await createClient();
+  const { error: checkError } = await supabase.auth.signInWithPassword({ email: user.email, password: current });
+  if (checkError) return { error: "Your current password is incorrect." };
+
+  const context = { username: user.username, name: user.name, email: user.email };
+  const ruleError = firstPasswordError(password, context);
+  if (ruleError || !checkPassword(password, context).valid) {
+    return { error: ruleError ?? "New password does not meet the requirements." };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Could not change your password. Try again." };
+  await supabase.auth.signOut({ scope: "others" });
+  revalidatePath("/profile");
+  return { ok: true, message: "Password changed successfully." };
+}
+
 export async function deleteAccountAction(): Promise<void> {
   const user = await getCurrentUser();
   if (!user) throw new Error("Please log in first.");

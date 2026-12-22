@@ -112,6 +112,11 @@ export function ChatRoom({
   }
 
   useEffect(() => {
+    document.body.classList.add("chat-open");
+    return () => document.body.classList.remove("chat-open");
+  }, []);
+
+  useEffect(() => {
     void markConversationReadAction(conversationId).finally(() => router.refresh());
   }, [conversationId, router]);
   const disabled = product.status === "sold";
@@ -542,6 +547,7 @@ export function ChatRoom({
                 value={text}
                 onChange={(event) => { setText(event.target.value); if (event.target.value) broadcastTyping(true); }}
                 onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }}
+                onFocus={(event) => { window.setTimeout(() => event.currentTarget.scrollIntoView({ block: "nearest" }), 200); }}
                 className="field max-h-28 min-h-[2.4rem] flex-1 !rounded-2xl !py-2"
                 placeholder="Write a message…"
                 aria-label="Message"

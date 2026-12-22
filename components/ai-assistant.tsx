@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { Sparkles, X } from "@/components/icons";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -21,6 +22,7 @@ const ADMIN_PROMPTS = [
 export function AiAssistant({ role, userId }: { role?: string; userId?: string }) {
   const storageKey = `msu-store-ai-conversation:${userId || "guest"}`;
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
@@ -42,6 +44,12 @@ export function AiAssistant({ role, userId }: { role?: string; userId?: string }
     if (!loaded.current) return;
     try { sessionStorage.setItem(storageKey, JSON.stringify(messages)); } catch { /* ignore */ }
   }, [messages, storageKey]);
+
+  useEffect(() => {
+    function onOpen() { setOpen(true); }
+    window.addEventListener("open-ai-assistant", onOpen);
+    return () => window.removeEventListener("open-ai-assistant", onOpen);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -90,14 +98,16 @@ export function AiAssistant({ role, userId }: { role?: string; userId?: string }
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="fixed bottom-[76px] right-4 z-[60] flex items-center gap-1.5 rounded-full bg-accent px-3 py-2 text-[11px] font-bold text-white shadow-lg transition hover:bg-[var(--accent-hover)] md:bottom-6 md:right-6"
-      >
-        <Sparkles className="h-4 w-4" /> Ask Msu AI
-      </button>
+      {!pathname.startsWith("/inbox") && (
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="fixed bottom-[76px] right-4 z-[60] flex items-center gap-1.5 rounded-full bg-accent px-3 py-2 text-[11px] font-bold text-white shadow-lg transition hover:bg-[var(--accent-hover)] md:bottom-6 md:right-6"
+        >
+          <Sparkles className="h-4 w-4" /> Ask Msu AI
+        </button>
+      )}
 
       {open && (
         <div ref={panelRef} className="fixed bottom-[124px] right-3 z-[65] flex max-h-[70vh] w-[min(92vw,360px)] flex-col overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] shadow-2xl md:bottom-20 md:right-6">
