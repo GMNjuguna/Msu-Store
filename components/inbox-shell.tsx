@@ -71,9 +71,8 @@ export function InboxShell({
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
+            <Link
+              href="/inbox/assistant"
               className="flex w-full items-center gap-2.5 border-b border-[var(--app-border)] bg-[var(--accent-soft)] px-3 py-3 text-left transition hover:bg-[var(--app-surface-2)]"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Sparkles className="h-4 w-4" /></span>
@@ -84,7 +83,7 @@ export function InboxShell({
                 </div>
                 <p className="mt-0.5 truncate text-[10px] text-muted">Ask anything about listings, chats or safety</p>
               </div>
-            </button>
+            </Link>
             {visible.length === 0 ? (
               <div className="p-6 text-center text-[11px] text-muted">No conversations here yet.</div>
             ) : visible.map((conversation) => {

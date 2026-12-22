@@ -3,7 +3,6 @@ import Script from "next/script";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Announcement } from "@/components/announcement";
-import { AiAssistant } from "@/components/ai-assistant";
 import { AuthProvider } from "@/components/auth-provider";
 import { MobileTabs } from "@/components/mobile-tabs";
 import { PwaRegister } from "@/components/pwa-register";
@@ -123,7 +122,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         )}
         <AuthProvider>
           {user && <NotificationListener userId={user.id} enabled={Boolean(user.notificationsEnabled)} />}
-          {user && <AiAssistant role={user.role} userId={user.id} />}
           {user && user.status && user.status !== "active" && (
             <div className="border-b border-red-500/30 bg-red-500/10 px-4 py-2 text-center text-[11px] text-red-300">
               <span className="font-semibold capitalize">{user.status}.</span>{" "}

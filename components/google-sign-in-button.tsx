@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/config";
 
 function GoogleMark() {
   return (
@@ -23,6 +24,16 @@ export function GoogleSignInButton({ label = "Continue with Google" }: { label?:
     setBusy(true);
     setError("");
     try {
+      // Avoid sending users to a raw Supabase JSON error when Google is not enabled.
+      const settingsResponse = await fetch(`${supabaseUrl()}/auth/v1/settings`, {
+        headers: { apikey: supabaseAnonKey() },
+      });
+      const settings = (await settingsResponse.json()) as { external?: { google?: boolean } };
+      if (!settings.external?.google) {
+        setError("Google sign-in is not enabled yet. Ask the administrator to enable Google in Supabase → Authentication → Providers.");
+        setBusy(false);
+        return;
+      }
       const supabase = createClient();
       const next = new URLSearchParams(window.location.search).get("next") || "/";
       const { error } = await supabase.auth.signInWithOAuth({
