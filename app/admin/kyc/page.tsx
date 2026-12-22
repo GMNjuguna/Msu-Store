@@ -29,9 +29,9 @@ export default async function KycPage() {
     <div>
       <h1 className="text-2xl font-bold">Identity checks</h1>
       <p className="mt-1 text-[11px] text-muted">
-        Private ID documents submitted by users. Only a super admin can open them. To approve, type
-        the full ID number exactly as it appears on the document — the system compares it with the
-        hash of what the user entered before allowing approval.
+        Private ID documents submitted by users. To approve, type the full ID number exactly as it
+        appears on the document — the system compares it with the hash of what the user entered
+        before allowing approval. The user is notified in the app, by push and by email.
       </p>
       <div className="mt-4 space-y-3">
         {withUrls.length === 0 && <p className="card p-6 text-center text-[11px] text-muted">No submitted documents.</p>}

@@ -25,9 +25,10 @@ export default function TermsPage() {
         <p>
           You may be asked to verify your identity with a phone number, student ID or Kenyan ID and
           a document photo. Documents are used only for verification, are kept private, and are never
-          shown to other users. The super admin may view them for manual review. If your documents
-          do not comply with these rules, your active listings may be withdrawn until verification
-          is completed, and you will be notified in the app and by push notification.
+          shown to other users. Verification is handled by Msu Store, and you can track whether
+          your credentials are pending, accepted or not accepted in your profile. You will receive
+          the outcome in the app, by push notification and by email. If your documents do not comply
+          with these rules, your active listings may be withdrawn until verification is completed.
         </p>
 
         <p className="font-semibold">3. Prohibited items and conduct</p>

@@ -16,7 +16,7 @@ const sections = [
   { href: "/admin/verification", label: "Verification", desc: "Approve campus email and vendor requests." },
 ];
 const superSections = [
-  { href: "/admin/kyc", label: "Identity checks", desc: "Private ID documents and phone verification." },
+  { href: "/admin/kyc", label: "Identity checks", desc: "Private ID documents and verification status." },
   { href: "/admin/admins", label: "Admins", desc: "Add or remove admins and set their access." },
   { href: "/admin/seasons", label: "Seasons", desc: "Automatic Christmas, Valentine and event themes." },
   { href: "/admin/settings", label: "Settings", desc: "Site-wide options and allowed email domains." },

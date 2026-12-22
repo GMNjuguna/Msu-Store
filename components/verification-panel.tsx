@@ -47,8 +47,9 @@ export function VerificationPanel({ state }: { state: VerificationState }) {
     <section className="card p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold"><ShieldCheck className="h-4 w-4 text-accent" /> Verify your identity</h2>
       <p className="mt-1 text-[11px] leading-relaxed text-muted">
-        Add your details so other students know you are real. Your documents are private — only an
-        authorised reviewer can see them, and they are never shown to other users.
+        Add your details so other students know you are real. Your documents stay private and are
+        never shown to other users. You'll receive a notification here and by email once your
+        verification is complete.
       </p>
 
       <div className="mt-3 rounded-lg border border-[var(--warn-border)] bg-[var(--warn-bg)] p-2.5 text-[11px] text-[var(--warn-text)]">
@@ -63,7 +64,14 @@ export function VerificationPanel({ state }: { state: VerificationState }) {
             status === "verified" ? "bg-green-400/15 text-green-400"
               : status === "rejected" ? "bg-red-400/15 text-red-400"
                 : "bg-[var(--app-surface)] text-muted"
-          }`}>{status}</span>
+          }`}>{status === "verified" ? "Accepted" : status === "rejected" ? "Not accepted" : status === "pending" ? "Pending" : "Not submitted"}</span>
+        </div>
+        <div className="mt-2 flex items-center gap-1 text-[9px] font-semibold">
+          <span className={status !== "unverified" ? "text-accent" : "text-muted"}>1. Submitted</span>
+          <span className="text-muted">→</span>
+          <span className={status === "pending" ? "text-accent" : status === "verified" || status === "rejected" ? "text-muted" : "text-muted"}>2. Checking</span>
+          <span className="text-muted">→</span>
+          <span className={status === "verified" ? "text-green-400" : status === "rejected" ? "text-red-400" : "text-muted"}>3. Decision</span>
         </div>
         {state.document && (
           <p className="mt-1 text-[10px] text-muted">
