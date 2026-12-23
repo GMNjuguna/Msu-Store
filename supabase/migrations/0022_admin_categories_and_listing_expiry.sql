@@ -12,7 +12,7 @@ returns boolean language sql security definer stable set search_path = '' as $$
   select exists (
     select 1 from public.profiles
     where id = auth.uid()
-      and role in ('admin','super_admin','finance_admin','support_admin','developer_admin')
+      and role in ('admin','super_admin','support_admin','developer_admin')
       and status = 'active'
   );
 $$;
@@ -117,5 +117,29 @@ end;
 $$;
 revoke all on function public.expire_old_listings() from public, anon, authenticated;
 grant execute on function public.expire_old_listings() to service_role;
+
+-- 3. Finance Admin: strictly read-only bookkeeping ---------------------------
+-- Finance Admin is intentionally excluded from is_admin(), so it cannot use
+-- moderation, user-management or verification RPCs. It can only read records
+-- needed to build accounts/PDF reports.
+drop policy if exists "Finance reads profiles" on public.profiles;
+create policy "Finance reads profiles" on public.profiles
+  for select to authenticated using (public.is_finance_admin());
+
+drop policy if exists "Finance reads products" on public.products;
+create policy "Finance reads products" on public.products
+  for select to authenticated using (public.is_finance_admin());
+
+drop policy if exists "Finance reads reports" on public.reports;
+create policy "Finance reads reports" on public.reports
+  for select to authenticated using (public.is_finance_admin());
+
+drop policy if exists "Finance reads support tickets" on public.support_tickets;
+create policy "Finance reads support tickets" on public.support_tickets
+  for select to authenticated using (public.is_finance_admin());
+
+drop policy if exists "Finance reads audit logs" on public.audit_logs;
+create policy "Finance reads audit logs" on public.audit_logs
+  for select to authenticated using (public.is_finance_admin());
 
 notify pgrst, 'reload schema';

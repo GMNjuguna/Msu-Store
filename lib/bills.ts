@@ -1,7 +1,7 @@
 import "server-only";
 import { getAppConfig } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import { notify } from "@/lib/data";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SystemBill } from "@/lib/types";
 
 const DEFAULT_BILLS: SystemBill[] = [
@@ -19,14 +19,17 @@ export async function getSystemBills(): Promise<SystemBill[]> {
 }
 
 /** Notifies the super admin when an unpaid system bill is due soon or overdue. */
-export async function syncBillNotifications(userId: string): Promise<void> {
+export async function syncBillNotifications(
+  userId: string,
+  client?: SupabaseClient,
+): Promise<void> {
   const bills = await getSystemBills();
   const today = new Date().toISOString().slice(0, 10);
   const soon = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
   const due = bills.filter((bill) => bill.status === "unpaid" && bill.dueDate && bill.dueDate <= soon);
   if (!due.length) return;
 
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const { data: existing } = await supabase.from("notifications")
     .select("id,title,read_at")
     .eq("user_id", userId)
@@ -36,10 +39,8 @@ export async function syncBillNotifications(userId: string): Promise<void> {
     const overdue = bill.dueDate < today;
     const title = `${overdue ? "Overdue" : "Upcoming"} system payment: ${bill.name}`;
     if (titles.has(title)) continue;
-    await notify({
-      userId,
-      type: "bills",
-      title,
+    await supabase.from("notifications").insert({
+      user_id: userId, type: "bills", title,
       body: `${bill.amount} ${bill.cycle} — due ${bill.dueDate}. ${bill.notes || ""}`,
     });
   }
