@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/avatar";
+import { ChangePassword } from "@/components/change-password";
 import { DeleteAccount } from "@/components/delete-account";
 import { MfaSetup } from "@/components/mfa-setup";
 import { NotificationSettings } from "@/components/notification-settings";
@@ -38,6 +39,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </div>
         <NotificationSettings initialEnabled={Boolean(user.notificationsEnabled)} />
         <VerificationPanel state={verification} />
+        <ChangePassword name={user.name} />
         <DeleteAccount />
         {showMfa && (
           <>

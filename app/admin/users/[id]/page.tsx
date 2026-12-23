@@ -1,3 +1,4 @@
+﻿import { requireSupportAdmin } from "@/lib/admin";
 import { notFound } from "next/navigation";
 import { setUserStatusAction, warnUserAction } from "@/app/actions/admin";
 import { AdminActionForm } from "@/components/admin/action-form";
@@ -7,6 +8,7 @@ import { money } from "@/lib/format";
 export const metadata = { title: "User detail" };
 
 export default async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requireSupportAdmin();
   const { id } = await params;
   const detail = await getUserDetail(id);
   if (!detail.profile) notFound();
@@ -14,8 +16,8 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold">{profile.name}</h1>
-      <p className="text-xs text-muted">@{profile.username} · {profile.campus_area || "No campus area"} · joined {new Date(profile.created_at).toLocaleDateString("en-GB")}</p>
-      <p className="mt-1 text-[11px]">Status: <span className="font-semibold">{profile.status}</span>{profile.status_reason ? ` — ${profile.status_reason}` : ""}</p>
+      <p className="text-xs text-muted">@{profile.username} Â· {profile.campus_area || "No campus area"} Â· joined {new Date(profile.created_at).toLocaleDateString("en-GB")}</p>
+      <p className="mt-1 text-[11px]">Status: <span className="font-semibold">{profile.status}</span>{profile.status_reason ? ` â€” ${profile.status_reason}` : ""}</p>
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <div className="card p-4">
@@ -50,22 +52,23 @@ export default async function UserDetail({ params }: { params: Promise<{ id: str
         <h2 className="text-lg font-semibold">Listings ({detail.listings.length})</h2>
         {detail.listings.length === 0 ? <p className="mt-2 text-[11px] text-muted">No listings.</p> : (
           <ul className="mt-2 space-y-1 text-[11px]">
-            {detail.listings.map((item) => <li key={item.id} className="flex justify-between"><span>{item.title}</span><span className="text-accent">{money(Number(item.price))} · {item.status}</span></li>)}
+            {detail.listings.map((item) => <li key={item.id} className="flex justify-between"><span>{item.title}</span><span className="text-accent">{money(Number(item.price))} Â· {item.status}</span></li>)}
           </ul>
         )}
       </div>
       <div className="card mt-4 p-4">
         <h2 className="text-lg font-semibold">Report history ({detail.reports.length})</h2>
         {detail.reports.length === 0 ? <p className="mt-2 text-[11px] text-muted">No reports.</p> : (
-          <ul className="mt-2 space-y-1 text-[11px]">{detail.reports.map((item) => <li key={item.id}>{item.type} · {item.reason} · {item.status}</li>)}</ul>
+          <ul className="mt-2 space-y-1 text-[11px]">{detail.reports.map((item) => <li key={item.id}>{item.type} Â· {item.reason} Â· {item.status}</li>)}</ul>
         )}
       </div>
       <div className="card mt-4 p-4">
         <h2 className="text-lg font-semibold">Warnings ({detail.warnings.length})</h2>
         {detail.warnings.length === 0 ? <p className="mt-2 text-[11px] text-muted">No warnings.</p> : (
-          <ul className="mt-2 space-y-1 text-[11px]">{detail.warnings.map((item) => <li key={item.id}>{item.reason} · {new Date(item.created_at).toLocaleDateString("en-GB")}</li>)}</ul>
+          <ul className="mt-2 space-y-1 text-[11px]">{detail.warnings.map((item) => <li key={item.id}>{item.reason} Â· {new Date(item.created_at).toLocaleDateString("en-GB")}</li>)}</ul>
         )}
       </div>
     </div>
   );
 }
+

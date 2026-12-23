@@ -1,3 +1,4 @@
+﻿import { requireDeveloperAdmin } from "@/lib/admin";
 import { createAdvertAction, deleteAdvertAction, updateAdvertAction } from "@/app/actions/adverts";
 import { AdminActionForm } from "@/components/admin/action-form";
 import { AdvertForm } from "@/components/admin/advert-form";
@@ -6,6 +7,7 @@ import { listAdvertsForAdmin } from "@/lib/admin";
 export const metadata = { title: "Adverts" };
 
 export default async function AdvertsPage() {
+  await requireDeveloperAdmin();
   const adverts = await listAdvertsForAdmin();
   return (
     <div>
@@ -32,7 +34,7 @@ export default async function AdvertsPage() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold">{advert.title}</p>
-                <p className="text-[10px] text-muted">{advert.active ? "Visible" : "Hidden"} · position {advert.position}</p>
+                <p className="text-[10px] text-muted">{advert.active ? "Visible" : "Hidden"} Â· position {advert.position}</p>
               </div>
               <AdminActionForm
                 action={deleteAdvertAction}
@@ -55,3 +57,4 @@ export default async function AdvertsPage() {
     </div>
   );
 }
+

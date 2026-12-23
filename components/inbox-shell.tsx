@@ -5,7 +5,7 @@ import Link from "next/link";
 import { toggleSettingAction } from "@/app/actions/chat";
 import { Avatar } from "@/components/avatar";
 import { PageHeader } from "@/components/page-header";
-import { Archive, Pin, Search } from "@/components/icons";
+import { Archive, Pin, Search, Sparkles } from "@/components/icons";
 import { timeAgo } from "@/lib/format";
 import type { Conversation } from "@/lib/types";
 
@@ -48,8 +48,10 @@ export function InboxShell({
 
   return (
     <>
-      <PageHeader title="Inbox & Chats" subtitle={`${conversations.length} ${conversations.length === 1 ? "conversation" : "conversations"}`} />
-      <div className="mx-auto flex h-[calc(100dvh-12rem)] max-w-[1600px] border-t border-[var(--app-border)] md:h-[calc(100vh-7.2rem)]">
+      <div className={activeId ? "hidden md:block" : ""}>
+        <PageHeader title="Inbox & Chats" subtitle={`${conversations.length} ${conversations.length === 1 ? "conversation" : "conversations"}`} />
+      </div>
+      <div className="mx-auto flex h-[calc(var(--vv-height,100dvh)-6.8rem)] max-w-[1600px] border-t border-[var(--app-border)] md:h-[calc(100vh-7.2rem)]">
         <div className={`${activeId ? "hidden md:flex" : "flex"} w-full flex-col border-r border-[var(--app-border)] md:w-72 lg:w-80`}>
           <div className="border-b border-[var(--app-border)] p-3">
             <div className="relative">
@@ -69,6 +71,19 @@ export function InboxShell({
           </div>
 
           <div className="flex-1 overflow-y-auto">
+            <Link
+              href="/inbox/assistant"
+              className="flex w-full items-center gap-2.5 border-b border-[var(--app-border)] bg-[var(--accent-soft)] px-3 py-3 text-left transition hover:bg-[var(--app-surface-2)]"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Sparkles className="h-4 w-4" /></span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-xs font-bold text-accent">Msu Assistant</p>
+                  <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[8px] font-bold text-accent">AI</span>
+                </div>
+                <p className="mt-0.5 truncate text-[10px] text-muted">Ask anything about listings, chats or safety</p>
+              </div>
+            </Link>
             {visible.length === 0 ? (
               <div className="p-6 text-center text-[11px] text-muted">No conversations here yet.</div>
             ) : visible.map((conversation) => {

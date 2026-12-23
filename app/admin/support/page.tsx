@@ -1,3 +1,4 @@
+﻿import { requireSupportAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { replySupportAction } from "@/app/actions/admin";
 import { AdminActionForm } from "@/components/admin/action-form";
@@ -6,6 +7,7 @@ import { listSupportTickets } from "@/lib/admin";
 export const metadata = { title: "Support" };
 
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireSupportAdmin();
   const { status = "all" } = await searchParams;
   const tickets = await listSupportTickets(status);
   return (
@@ -22,10 +24,10 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         {tickets.map((ticket) => (
           <div key={String(ticket.id)} className="card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold">{String(ticket.reference)} · {String(ticket.topic)}</p>
-              <span className="text-[10px] text-muted">{String(ticket.status)} · {new Date(String(ticket.created_at)).toLocaleDateString("en-GB")}</span>
+              <p className="text-xs font-semibold">{String(ticket.reference)} Â· {String(ticket.topic)}</p>
+              <span className="text-[10px] text-muted">{String(ticket.status)} Â· {new Date(String(ticket.created_at)).toLocaleDateString("en-GB")}</span>
             </div>
-            <p className="mt-1 text-[11px] text-muted">{String(ticket.name)} · {String(ticket.email)}</p>
+            <p className="mt-1 text-[11px] text-muted">{String(ticket.name)} Â· {String(ticket.email)}</p>
             <p className="mt-2 text-xs">{String(ticket.message)}</p>
             {Boolean(ticket.attachment) && (
               <div className="mt-2">
@@ -55,3 +57,4 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
     </div>
   );
 }
+

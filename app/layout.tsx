@@ -3,7 +3,6 @@ import Script from "next/script";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Announcement } from "@/components/announcement";
-import { AiAssistant } from "@/components/ai-assistant";
 import { AuthProvider } from "@/components/auth-provider";
 import { MobileTabs } from "@/components/mobile-tabs";
 import { PwaRegister } from "@/components/pwa-register";
@@ -14,11 +13,14 @@ import { SeasonDecor } from "@/components/season-decor";
 import { FooterGate } from "@/components/footer-gate";
 import { SupportModal } from "@/components/support-modal";
 import { TopBar } from "@/components/top-bar";
+import { ViewportSync } from "@/components/viewport-sync";
 import { getAppConfig } from "@/lib/admin";
 import { getCurrentUser, toViewer } from "@/lib/auth";
 import { listConversations, listNotifications } from "@/lib/data";
 import { getCurrentSeason, SEASON_EMOJI } from "@/lib/seasons";
 import { syncVerificationNotifications } from "@/lib/verification";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { syncBillNotifications } from "@/lib/bills";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -83,11 +85,13 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, config, season] = await Promise.all([getCurrentUser(), getAppConfig(), getCurrentSeason()]);
+  try { await createAdminClient().rpc("expire_old_listings"); } catch { /* expiry runs when service role is configured */ }
   const announcementText = typeof config.announcement === "string" ? config.announcement : "";
   let unreadCount = 0;
   let notifications: Awaited<ReturnType<typeof listNotifications>> = [];
   if (user) {
     await syncVerificationNotifications();
+    if (user.role === "super_admin") await syncBillNotifications(user.id);
     const [conversations, notes] = await Promise.all([
       listConversations(user.id),
       listNotifications(user.id),
@@ -109,6 +113,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className={`${inter.variable} ${jakarta.variable} flex min-h-screen flex-col ${season ? `season-${season.theme}` : ""}`}>
         <PwaRegister />
+        <ViewportSync />
         <SeasonDecor theme={season?.theme} />
         {season && (
           <FestiveExperience
@@ -121,7 +126,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         )}
         <AuthProvider>
           {user && <NotificationListener userId={user.id} enabled={Boolean(user.notificationsEnabled)} />}
-          {user && <AiAssistant role={user.role} userId={user.id} />}
           {user && user.status && user.status !== "active" && (
             <div className="border-b border-red-500/30 bg-red-500/10 px-4 py-2 text-center text-[11px] text-red-300">
               <span className="font-semibold capitalize">{user.status}.</span>{" "}

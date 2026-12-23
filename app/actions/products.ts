@@ -11,6 +11,7 @@ import {
   deleteProduct,
   getProduct,
   isBlocked,
+  notify,
   updateProduct,
 } from "@/lib/data";
 import { invalidateMemo } from "@/lib/memo";
@@ -37,6 +38,15 @@ export async function createProductAction(_prev: ActionState, form: FormData): P
 
   try {
     const product = await createProduct(user.id, parsed.value);
+    const expiry = product.expiresAt
+      ? new Date(product.expiresAt).toLocaleDateString("en-GB")
+      : "31 days from posting";
+    await notify({
+      userId: user.id,
+      type: "listing",
+      title: "Your item is live",
+      body: `“${product.title}” will stay visible until ${expiry}. You can track the days left in My listings.`,
+    });
     invalidateMemo("feed:");
     revalidatePath("/");
     revalidatePath("/my-listings");
