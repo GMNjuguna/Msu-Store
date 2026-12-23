@@ -1,6 +1,34 @@
 -- Msu Store — admin categories, 31-day listing expiry and system bills.
 -- Run after 0020_neutral_verification_wording.sql. Safe to re-run.
 
+-- Allow trusted server/SQL Editor writes (auth.uid() is null) while still
+-- blocking banned or suspended authenticated users on products/messages/offers.
+create or replace function public.assert_active_user()
+returns void
+language plpgsql
+security definer
+stable
+set search_path = ''
+as $$
+declare
+  v_status text;
+begin
+  if auth.uid() is null then return; end if;
+  select status into v_status from public.profiles where id = auth.uid();
+  if not found or v_status = 'banned' then
+    raise exception 'This account is banned. Contact support.';
+  end if;
+  if v_status = 'suspended' and exists (
+    select 1 from public.profiles
+    where id = auth.uid() and (suspended_until is null or suspended_until > now())
+  ) then
+    raise exception 'This account is suspended.';
+  end if;
+end;
+$$;
+revoke all on function public.assert_active_user() from public, anon;
+grant execute on function public.assert_active_user() to authenticated;
+
 -- 1. Admin categories --------------------------------------------------------
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles
