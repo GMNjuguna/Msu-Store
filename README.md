@@ -263,6 +263,13 @@ Profile, as desktop and web-push notifications too.
   On posting, users are notified of the expiry date; **My listings** shows days remaining.
 - **Super Admin → System bills** tracks hosting/database/domain/email payments with due dates and
   automatic bell notifications.
+- **Weekly maintenance**: `.github/workflows/maintenance.yml` calls
+  `POST /api/system/maintenance` with `Authorization: Bearer $CRON_SECRET` to expire 31-day
+  listings and check bills even when nobody visits. Set GitHub secret
+  `MAINTENANCE_URL = https://your-domain/api/system/maintenance` (reuse `CRON_SECRET`).
+- **Finance Admin** is excluded from `is_admin()` in the database, so it has only read-only
+  bookkeeping access; moderation, user management and verification RPCs are blocked for it.
+  Audit CSV export is restricted to Super Admin.
 
 ### Kenya compliance checklist (to complete as a business)
 These are registrations/approvals to arrange outside the codebase, with a Kenyan lawyer/accountant:
