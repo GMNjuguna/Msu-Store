@@ -1,9 +1,11 @@
+﻿import { requireDeveloperAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { listAuditLogs } from "@/lib/admin";
 
 export const metadata = { title: "Audit Log" };
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ actor?: string; action?: string; from?: string }> }) {
+  await requireDeveloperAdmin();
   const filters = await searchParams;
   const logs = await listAuditLogs(filters);
   return (
@@ -24,7 +26,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <div key={log.id} className="p-3 text-[11px]">
             <p className="font-semibold">{log.action}</p>
             <p className="mt-0.5 text-muted">
-              {new Date(log.createdAt).toLocaleString("en-GB")} · actor {log.actor ?? "system"} · target {log.target ?? "—"}
+              {new Date(log.createdAt).toLocaleString("en-GB")} Â· actor {log.actor ?? "system"} Â· target {log.target ?? "â€”"}
             </p>
             {log.reason && <p className="mt-1">Reason: {log.reason}</p>}
           </div>
@@ -33,3 +35,4 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     </div>
   );
 }
+

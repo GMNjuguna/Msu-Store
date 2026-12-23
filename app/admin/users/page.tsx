@@ -1,9 +1,11 @@
+﻿import { requireSupportAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { listUsers } from "@/lib/admin";
 
 export const metadata = { title: "Users" };
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireSupportAdmin();
   const { q = "" } = await searchParams;
   const users = await listUsers(q);
   return (
@@ -19,7 +21,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <Link key={user.id} href={`/admin/users/${user.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-[var(--app-surface-2)]">
             <div>
               <p className="text-xs font-semibold">{user.name} <span className="text-muted">@{user.username}</span></p>
-              <p className="mt-0.5 text-[10px] text-muted">{user.location || "No campus area"} · joined {new Date(user.createdAt).toLocaleDateString("en-GB")}</p>
+              <p className="mt-0.5 text-[10px] text-muted">{user.location || "No campus area"} Â· joined {new Date(user.createdAt).toLocaleDateString("en-GB")}</p>
             </div>
             <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${user.status === "active" ? "bg-green-400/10 text-green-400" : "bg-red-400/10 text-red-400"}`}>{user.status}</span>
           </Link>
@@ -28,3 +30,4 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     </div>
   );
 }
+

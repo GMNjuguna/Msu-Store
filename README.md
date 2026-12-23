@@ -202,7 +202,8 @@ then `supabase/migrations/0013_approver_document_access.sql` (super admin sees s
 `supabase/migrations/0017_web_push.sql` (browser push subscriptions and delivery tracking),
 `supabase/migrations/0018_verification_hardening.sql` (server-only OTP RPCs; phone OTP is unused),
 `supabase/migrations/0019_document_noncompliance_withdrawal.sql` (withdraw listings when documents are rejected),
-and `supabase/migrations/0020_neutral_verification_wording.sql` (neutral verification notifications + tracking).
+`supabase/migrations/0020_neutral_verification_wording.sql` (neutral verification notifications + tracking),
+and `supabase/migrations/0022_admin_categories_and_listing_expiry.sql` (admin categories, 31-day listing expiry and bills-ready roles).
 In plain English 0004:
 
 - Recreates `public_profiles` with `security_invoker = true`, so the view respects RLS and column privileges.
@@ -252,6 +253,16 @@ Profile, as desktop and web-push notifications too.
    `EMAIL_FROM=Msu Store <support@your-verified-domain>` in Vercel.
 7. Restart/redeploy after changing variables. The app sends a copy of each support ticket to
    `masenostore@gmail.com`; without Resend config, tickets still save and appear in Admin → Support.
+
+### Admin categories, listing expiry and system bills
+- Roles: `super_admin` (oversees all, only one who can grant admin roles, cannot demote/delete self),
+  `finance_admin` (accounts/records + colourful PDF with Msu Store logo via **Admin → Finance**;
+  cannot hold money), `support_admin` (Customer Service: users, support, listings, verification),
+  `developer_admin` (settings, adverts, seasons, audit). All role changes are super-admin-only and audited.
+- Listings expire **31 days** after posting. The server hides expired listings and notifies owners once.
+  On posting, users are notified of the expiry date; **My listings** shows days remaining.
+- **Super Admin → System bills** tracks hosting/database/domain/email payments with due dates and
+  automatic bell notifications.
 
 ### Kenya compliance checklist (to complete as a business)
 These are registrations/approvals to arrange outside the codebase, with a Kenyan lawyer/accountant:

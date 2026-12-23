@@ -1,3 +1,4 @@
+﻿import { requireSupportAdmin } from "@/lib/admin";
 import { reviewVerificationAction } from "@/app/actions/admin";
 import { AdminActionForm } from "@/components/admin/action-form";
 import { listVerificationRequests } from "@/lib/admin";
@@ -5,6 +6,7 @@ import { listVerificationRequests } from "@/lib/admin";
 export const metadata = { title: "Verification" };
 
 export default async function VerificationPage() {
+  await requireSupportAdmin();
   const requests = await listVerificationRequests();
   return (
     <div>
@@ -14,7 +16,7 @@ export default async function VerificationPage() {
         {requests.length === 0 && <p className="card p-6 text-center text-[11px] text-muted">No requests.</p>}
         {requests.map((request) => (
           <div key={request.id} className="card p-4">
-            <p className="text-xs font-semibold capitalize">{request.type} · {request.status}</p>
+            <p className="text-xs font-semibold capitalize">{request.type} Â· {request.status}</p>
             <p className="mt-1 text-[11px] text-muted">{request.note || "No note"}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <AdminActionForm action={reviewVerificationAction} label="Approve" confirmMessage="Approve this request?">
@@ -33,3 +35,4 @@ export default async function VerificationPage() {
     </div>
   );
 }
+

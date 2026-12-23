@@ -39,6 +39,7 @@ function mapProduct(row: Row, seller?: User, itemCount?: number): Product {
     status: row.status as ProductStatus,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    expiresAt: row.expires_at ?? null,
     seller,
   };
 }

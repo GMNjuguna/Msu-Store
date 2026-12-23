@@ -1,3 +1,13 @@
+export type SystemBill = {
+  id: string;
+  name: string;
+  amount: string;
+  cycle: "monthly" | "yearly" | "one-time";
+  dueDate: string;
+  status: "unpaid" | "paid";
+  notes?: string;
+};
+
 export type VerifyResult = { ok: boolean; message?: string; error?: string; devCode?: string; channel?: "sms" | "dev" };
 
 export type Condition = "New" | "Used";
@@ -16,7 +26,7 @@ export interface User {
   lastSeenAt?: string | null;
   verifiedAt?: string | null;
   campusEmail?: string | null;
-  role?: "user" | "admin" | "super_admin";
+  role?: "user" | "admin" | "super_admin" | "finance_admin" | "support_admin" | "developer_admin";
   status?: "active" | "suspended" | "banned";
   suspendedUntil?: string | null;
   statusReason?: string | null;
@@ -39,6 +49,7 @@ export interface Product {
   status: ProductStatus;
   createdAt: string;
   updatedAt: string;
+  expiresAt?: string | null;
   seller?: User;
 }
 
@@ -230,7 +241,7 @@ export interface AdminCounts {
 
 export interface Viewer {
   id: string;
-  role?: "user" | "admin" | "super_admin";
+  role?: "user" | "admin" | "super_admin" | "finance_admin" | "support_admin" | "developer_admin";
   status?: "active" | "suspended" | "banned";
   statusReason?: string | null;
   suspendedUntil?: string | null;

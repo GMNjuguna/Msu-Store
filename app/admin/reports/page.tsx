@@ -1,9 +1,11 @@
+﻿import { requireSupportAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { listReports } from "@/lib/admin";
 
 export const metadata = { title: "Reports" };
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireSupportAdmin();
   const { status = "all" } = await searchParams;
   const reports = await listReports(status);
   return (
@@ -19,7 +21,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         {reports.map((report) => (
           <Link key={report.id} href={`/admin/reports/${report.id}`} className="block p-4 hover:bg-[var(--app-surface-2)]">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-semibold capitalize">{report.type} · {report.reason}</p>
+              <p className="text-xs font-semibold capitalize">{report.type} Â· {report.reason}</p>
               <span className="text-[10px] text-muted">{new Date(report.createdAt).toLocaleDateString("en-GB")}</span>
             </div>
             <p className="mt-1 truncate text-[11px] text-muted">{report.details || "No extra details"}</p>
@@ -30,3 +32,4 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     </div>
   );
 }
+
