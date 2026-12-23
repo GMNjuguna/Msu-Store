@@ -29,7 +29,11 @@ export default async function MyListingsPage() {
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
+            {products.map((product) => {
+              const daysLeft = product.expiresAt
+                ? Math.max(0, Math.ceil((new Date(product.expiresAt).getTime() - Date.now()) / 86_400_000))
+                : 31;
+              return (
               <div key={product.id} className="card overflow-hidden">
                 <Link href={`/products/${product.id}`} className="flex gap-3 p-3">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[var(--app-surface-2)]">
@@ -46,6 +50,12 @@ export default async function MyListingsPage() {
                     </div>
                     <p className="mt-1 truncate text-xs font-semibold">{product.title}</p>
                     <p className="mt-0.5 text-xs font-bold text-accent">{money(product.price)}</p>
+                    {product.status !== "sold" && (
+                      <p className={`mt-1 text-[10px] font-semibold ${daysLeft <= 5 ? "text-red-400" : "text-muted"}`}>
+                        {daysLeft} {daysLeft === 1 ? "day" : "days"} left · expires{" "}
+                        {product.expiresAt ? new Date(product.expiresAt).toLocaleDateString("en-GB") : "in 31 days"}
+                      </p>
+                    )}
                   </div>
                 </Link>
                 <div className="flex flex-wrap gap-2 border-t border-[var(--app-border)] p-3">
@@ -65,7 +75,8 @@ export default async function MyListingsPage() {
                   </form>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

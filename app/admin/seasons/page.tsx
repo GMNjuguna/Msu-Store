@@ -1,3 +1,4 @@
+﻿import { requireDeveloperAdmin } from "@/lib/admin";
 import { deleteSeasonAction, saveSeasonAction } from "@/app/actions/seasons";
 import { listSeasons, SEASON_EMOJI, SEASON_THEMES, type Season } from "@/lib/seasons";
 
@@ -30,7 +31,7 @@ function SeasonFields({ season }: { season?: Season }) {
       </label>
       <label className="block sm:col-span-2">
         <span className="label">Short message</span>
-        <input name="message" className="field" defaultValue={season?.message ?? ""} placeholder="Happy holidays — meet safely on campus." />
+        <input name="message" className="field" defaultValue={season?.message ?? ""} placeholder="Happy holidays â€” meet safely on campus." />
       </label>
       <label className="block">
         <span className="label">Button label</span>
@@ -49,12 +50,13 @@ function SeasonFields({ season }: { season?: Season }) {
 }
 
 export default async function SeasonsPage() {
+  await requireDeveloperAdmin();
   const seasons = await listSeasons();
   return (
     <div>
       <h1 className="text-2xl font-bold">Seasons & events</h1>
       <p className="mt-1 text-[11px] text-muted">
-        Events activate automatically from their date range — no manual switching. Set ranges like
+        Events activate automatically from their date range â€” no manual switching. Set ranges like
         12-20 to 01-05 for events that cross New Year. Only a super admin can change these.
       </p>
 
@@ -72,7 +74,7 @@ export default async function SeasonsPage() {
         {seasons.map((season) => (
           <div key={season.id} className="card p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold">{SEASON_EMOJI[season.theme]} {season.name} · {season.start} → {season.end}</p>
+              <p className="text-xs font-semibold">{SEASON_EMOJI[season.theme]} {season.name} Â· {season.start} â†’ {season.end}</p>
               <form action={deleteSeasonAction}>
                 <input type="hidden" name="id" value={season.id} />
                 <button type="submit" className="text-[11px] text-red-400">Delete</button>
@@ -89,3 +91,4 @@ export default async function SeasonsPage() {
     </div>
   );
 }
+

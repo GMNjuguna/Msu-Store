@@ -17,9 +17,20 @@ async function mfaReady(): Promise<boolean> {
   return Boolean(data?.totp?.some((factor) => factor.status === "verified"));
 }
 
+const ADMIN_ROLES = ["admin", "super_admin", "finance_admin", "support_admin", "developer_admin"];
+
+export const ROLE_LABELS: Record<string, string> = {
+  user: "Member",
+  admin: "Admin",
+  super_admin: "Super Admin",
+  finance_admin: "Finance Admin",
+  support_admin: "Customer Service Admin",
+  developer_admin: "Developer Admin",
+};
+
 export async function requireAdmin(): Promise<User> {
   const user = await getCurrentUser();
-  if (!user || (user.role !== "admin" && user.role !== "super_admin") || user.status !== "active") notFound();
+  if (!user || !ADMIN_ROLES.includes(user.role || "") || user.status !== "active") notFound();
   if (!(await mfaReady())) redirect("/profile?mfa=1");
   return user;
 }
@@ -27,6 +38,24 @@ export async function requireAdmin(): Promise<User> {
 export async function requireSuperAdmin(): Promise<User> {
   const user = await requireAdmin();
   if (user.role !== "super_admin") notFound();
+  return user;
+}
+
+export async function requireFinanceAdmin(): Promise<User> {
+  const user = await requireAdmin();
+  if (user.role !== "finance_admin" && user.role !== "super_admin") notFound();
+  return user;
+}
+
+export async function requireSupportAdmin(): Promise<User> {
+  const user = await requireAdmin();
+  if (!["support_admin", "admin", "super_admin"].includes(user.role || "")) notFound();
+  return user;
+}
+
+export async function requireDeveloperAdmin(): Promise<User> {
+  const user = await requireAdmin();
+  if (user.role !== "developer_admin" && user.role !== "super_admin") notFound();
   return user;
 }
 

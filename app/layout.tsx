@@ -19,6 +19,8 @@ import { getCurrentUser, toViewer } from "@/lib/auth";
 import { listConversations, listNotifications } from "@/lib/data";
 import { getCurrentSeason, SEASON_EMOJI } from "@/lib/seasons";
 import { syncVerificationNotifications } from "@/lib/verification";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { syncBillNotifications } from "@/lib/bills";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -83,11 +85,13 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, config, season] = await Promise.all([getCurrentUser(), getAppConfig(), getCurrentSeason()]);
+  try { await createAdminClient().rpc("expire_old_listings"); } catch { /* expiry runs when service role is configured */ }
   const announcementText = typeof config.announcement === "string" ? config.announcement : "";
   let unreadCount = 0;
   let notifications: Awaited<ReturnType<typeof listNotifications>> = [];
   if (user) {
     await syncVerificationNotifications();
+    if (user.role === "super_admin") await syncBillNotifications(user.id);
     const [conversations, notes] = await Promise.all([
       listConversations(user.id),
       listNotifications(user.id),

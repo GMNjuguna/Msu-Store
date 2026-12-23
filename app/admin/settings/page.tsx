@@ -1,3 +1,4 @@
+﻿import { requireDeveloperAdmin } from "@/lib/admin";
 import { setAppConfigAction } from "@/app/actions/admin";
 import { AdminActionForm } from "@/components/admin/action-form";
 import { getAppConfig, getMeetupSpots } from "@/lib/admin";
@@ -5,6 +6,7 @@ import { getAppConfig, getMeetupSpots } from "@/lib/admin";
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
+  await requireDeveloperAdmin();
   const [config, spots] = await Promise.all([getAppConfig(), getMeetupSpots()]);
   const rows = [
     { key: "campus_email_domains", label: "Campus email domains", value: config.campus_email_domains },
@@ -34,9 +36,10 @@ export default async function SettingsPage() {
       <div className="card mt-4 p-4">
         <h2 className="text-lg font-semibold">Meetup spots</h2>
         <ul className="mt-2 space-y-1 text-[11px] text-muted">
-          {spots.map((spot) => <li key={spot.id}>{spot.name} — {spot.description}</li>)}
+          {spots.map((spot) => <li key={spot.id}>{spot.name} â€” {spot.description}</li>)}
         </ul>
       </div>
     </div>
   );
 }
+

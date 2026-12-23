@@ -107,6 +107,20 @@ export async function setUserRoleAction(form: FormData): Promise<void> {
   revalidatePath("/admin/admins");
 }
 
+export async function saveSystemBillsAction(bills: Array<{
+  id: string; name: string; amount: string; cycle: string; dueDate: string; status: string; notes?: string;
+}>): Promise<void> {
+  await requireSuperAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_app_config", {
+    p_key: "system_bills", p_value: bills as never,
+  });
+  if (error) throw new Error(error.message);
+  invalidateMemo("app_config");
+  revalidatePath("/admin/bills");
+  revalidatePath("/admin");
+}
+
 export async function setAppConfigAction(form: FormData): Promise<void> {
   await requireSuperAdmin();
   const key = cleanText(form.get("key"), 60);

@@ -1,4 +1,4 @@
-import { reviewIdentityAction } from "@/app/actions/verification";
+﻿import { reviewIdentityAction } from "@/app/actions/verification";
 import { AdminActionForm } from "@/components/admin/action-form";
 import { requireSuperAdmin } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +13,7 @@ type Doc = {
 };
 
 export default async function KycPage() {
+  await requireSuperAdmin();
   await requireSuperAdmin();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_identity_documents");
@@ -30,7 +31,7 @@ export default async function KycPage() {
       <h1 className="text-2xl font-bold">Identity checks</h1>
       <p className="mt-1 text-[11px] text-muted">
         Private ID documents submitted by users. To approve, type the full ID number exactly as it
-        appears on the document — the system compares it with the hash of what the user entered
+        appears on the document â€” the system compares it with the hash of what the user entered
         before allowing approval. The user is notified in the app, by push and by email.
       </p>
       <div className="mt-4 space-y-3">
@@ -41,10 +42,10 @@ export default async function KycPage() {
               <div>
                 <p className="text-xs font-semibold">{doc.legalName} <span className="text-muted">@{doc.username}</span></p>
                 <p className="mt-0.5 text-[10px] text-muted">
-                  {doc.idType} · ID: <span className="font-mono font-semibold">{doc.idNumber || doc.idLast4}</span> · status: {doc.status}
+                  {doc.idType} Â· ID: <span className="font-mono font-semibold">{doc.idNumber || doc.idLast4}</span> Â· status: {doc.status}
                 </p>
                 <p className="mt-0.5 text-[10px] text-muted">
-                  Phone: {doc.phone || "not given"} · Student ID: {doc.studentId || "not given"} · Kenyan ID: {doc.kenyaId || "not given"}
+                  Phone: {doc.phone || "not given"} Â· Student ID: {doc.studentId || "not given"} Â· Kenyan ID: {doc.kenyaId || "not given"}
                 </p>
               </div>
               <span className="text-[10px] text-muted">{new Date(doc.createdAt).toLocaleDateString("en-GB")}</span>
@@ -73,3 +74,4 @@ export default async function KycPage() {
     </div>
   );
 }
+
