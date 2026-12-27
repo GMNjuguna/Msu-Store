@@ -68,7 +68,7 @@ export function AiChatRoom({ privileged }: { privileged: boolean }) {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(var(--vv-height,100dvh)-6.8rem)] max-w-[1600px] border-t border-[var(--app-border)] md:h-[calc(100vh-7.2rem)]">
+    <div className="chat-viewport mx-auto flex max-w-[1600px] border-t border-[var(--app-border)] md:h-[calc(100vh-7.2rem)]">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-2 border-b border-[var(--app-border)] px-3 py-2.5">
           <Link href="/inbox" className="icon-btn" aria-label="Back to inbox"><ChevronLeft className="h-4 w-4" /></Link>

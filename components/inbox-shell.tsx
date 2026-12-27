@@ -51,7 +51,7 @@ export function InboxShell({
       <div className={activeId ? "hidden md:block" : ""}>
         <PageHeader title="Inbox & Chats" subtitle={`${conversations.length} ${conversations.length === 1 ? "conversation" : "conversations"}`} />
       </div>
-      <div className="mx-auto flex h-[calc(var(--vv-height,100dvh)-6.8rem)] max-w-[1600px] border-t border-[var(--app-border)] md:h-[calc(100vh-7.2rem)]">
+      <div className="chat-viewport mx-auto flex max-w-[1600px] border-t border-[var(--app-border)] md:h-[calc(100vh-7.2rem)]">
         <div className={`${activeId ? "hidden md:flex" : "flex"} w-full flex-col border-r border-[var(--app-border)] md:w-72 lg:w-80`}>
           <div className="border-b border-[var(--app-border)] p-3">
             <div className="relative">
