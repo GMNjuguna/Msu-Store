@@ -268,11 +268,17 @@ html.light .text-amber-300 { color: #92400e; }
 .loading-text { color: var(--app-text); }
 .announcement-text { color: var(--app-text); }
 
-/* Full-height chat on phones: only messages scroll, composer stays above keyboard. */
+/* Full-height chat on phones: only messages scroll, composer sits flush above keyboard. */
+.chat-viewport { min-height: 0; }
 @media (max-width: 767px) {
-  body.chat-open { overflow: hidden; }
+  body.chat-open { overflow: hidden; height: var(--vv-height, 100dvh); }
   body.chat-open main { padding-bottom: 0 !important; }
   body.chat-open footer { display: none !important; }
+  /* TopBar is 60px (3.75rem) on phones; bottom tabs are hidden on chat pages. */
+  body.chat-open .chat-viewport {
+    height: calc(var(--vv-height, 100dvh) - 3.75rem);
+    transform: translateY(var(--vv-offset, 0px));
+  }
 }
 
 /* Calendar-driven seasonal effects (configured by a super admin). ---------- */
