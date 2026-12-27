@@ -106,13 +106,23 @@ export async function listAdminProfiles(): Promise<User[]> {
   return users.filter((user) => user.role === "admin" || user.role === "super_admin");
 }
 
-export async function listProductsForAdmin(): Promise<Product[]> {
+export async function listProductsForAdmin(filters: { q?: string; status?: string; category?: string } = {}): Promise<Product[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("products")
+  let query = supabase.from("products")
     .select("*, product_images(image_url, position)")
-    .order("created_at", { ascending: false }).limit(100);
+    .order("created_at", { ascending: false }).limit(200);
+  if (filters.status && ["available", "sold", "reserved"].includes(filters.status)) query = query.eq("status", filters.status);
+  if (filters.category) query = query.eq("category", filters.category);
+  const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []).map((row) => ({
+  const needle = (filters.q || "").toLowerCase().trim();
+  const rows = needle
+    ? (data ?? []).filter((row) =>
+        String(row.title || "").toLowerCase().includes(needle) ||
+        String(row.id || "").toLowerCase().includes(needle) ||
+        String(row.location || "").toLowerCase().includes(needle))
+    : (data ?? []);
+  return rows.map((row) => ({
     id: row.id, sellerId: row.seller_id, title: row.title, description: row.description,
     price: Number(row.price), category: row.category,
     condition: row.condition === "new" ? "New" : "Used", location: row.location,

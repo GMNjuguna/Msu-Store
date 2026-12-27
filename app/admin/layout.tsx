@@ -35,6 +35,7 @@ const NAV: Record<string, NavItem[]> = {
     { href: "/admin/adverts", label: "Adverts", desc: "Manage the marketplace promo banner." },
     { href: "/admin/seasons", label: "Seasons", desc: "Automatic date-based themes." },
     { href: "/admin/settings", label: "Settings", desc: "Site-wide options and allowed email domains." },
+    { href: "/admin/legal", label: "Legal exports", desc: "Documented lawful disclosure of a conversation." },
     { href: "/admin/audit", label: "Audit Log", desc: "Permanent record of admin actions." },
   ],
 };

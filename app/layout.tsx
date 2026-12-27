@@ -79,6 +79,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#C81E1E",
+  interactiveWidget: "resizes-content",
 };
 
 export const dynamic = "force-dynamic";

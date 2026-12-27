@@ -61,7 +61,10 @@ export default function TermsPage() {
           We handle personal data in line with Article 31 of the Constitution of Kenya and the Data
           Protection Act, 2019. You have rights to be informed, to access, to correct, to object,
           and to deletion. See our Privacy Policy. You may complain to the Office of the Data
-          Protection Commissioner (ODPC) in Kenya.
+          Protection Commissioner (ODPC) in Kenya. Private chats are not routinely reviewed by
+          admins. Where we receive a valid legal request (such as a police case or court order), a
+          Super Admin may disclose the specific conversation covered by that request, with the case
+          reference, reason and admin identity permanently recorded in our audit log.
         </p>
 
         <p className="font-semibold">7. Reviews and intellectual property</p>

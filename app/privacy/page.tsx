@@ -40,6 +40,13 @@ export default function PrivacyPage() {
           You may also complain to the Office of the Data Protection Commissioner (ODPC) in Kenya.
           This summary is plain language, not legal advice.
         </p>
+        <p className="font-semibold">Lawful disclosure</p>
+        <p>
+          Admins cannot browse your private chats. If a valid legal request is received (for example
+          a Kenyan police case or court order), a Super Admin may export only the conversation
+          identified in that request, with a case reference and reason permanently recorded in the
+          audit log. We do not provide chat histories outside this lawful process.
+        </p>
         <p className="font-semibold">Your choices</p>
         <p>
           Verification is optional, but unverified accounts may have limited trust. We do not sell
