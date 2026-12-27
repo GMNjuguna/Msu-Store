@@ -82,8 +82,12 @@ grant execute on function public.admin_get_user_detail(uuid) to authenticated;
 
 -- audit_logs has RLS; SECURITY DEFINER above can check it, and writes are
 -- deduplicated inside write_audit itself for view-type actions.
+-- Keep the original parameter defaults from 0003 so existing callers still work.
 create or replace function public.write_audit(
-  p_action text, p_target uuid, p_reason text, p_metadata jsonb
+  p_action text,
+  p_target uuid default null,
+  p_reason text default null,
+  p_metadata jsonb default '{}'::jsonb
 )
 returns void language plpgsql security definer set search_path = '' as $$
 begin
