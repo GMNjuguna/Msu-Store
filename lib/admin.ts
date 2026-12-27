@@ -113,13 +113,16 @@ export async function listProductsForAdmin(filters: { q?: string; status?: strin
     .order("created_at", { ascending: false }).limit(200);
   if (filters.status && ["available", "sold", "reserved"].includes(filters.status)) query = query.eq("status", filters.status);
   if (filters.category) query = query.eq("category", filters.category);
-  if (filters.q) {
-    const q = filters.q.replace(/[%,()]/g, " ").trim();
-    if (q) query = query.or(`title.ilike.%${q}%,id.ilike.%${q}%,location.ilike.%${q}%`);
-  }
   const { data, error } = await query;
   if (error) throw error;
-  return (data ?? []).map((row) => ({
+  const needle = (filters.q || "").toLowerCase().trim();
+  const rows = needle
+    ? (data ?? []).filter((row) =>
+        String(row.title || "").toLowerCase().includes(needle) ||
+        String(row.id || "").toLowerCase().includes(needle) ||
+        String(row.location || "").toLowerCase().includes(needle))
+    : (data ?? []);
+  return rows.map((row) => ({
     id: row.id, sellerId: row.seller_id, title: row.title, description: row.description,
     price: Number(row.price), category: row.category,
     condition: row.condition === "new" ? "New" : "Used", location: row.location,
