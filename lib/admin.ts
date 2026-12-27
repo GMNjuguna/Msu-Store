@@ -106,11 +106,18 @@ export async function listAdminProfiles(): Promise<User[]> {
   return users.filter((user) => user.role === "admin" || user.role === "super_admin");
 }
 
-export async function listProductsForAdmin(): Promise<Product[]> {
+export async function listProductsForAdmin(filters: { q?: string; status?: string; category?: string } = {}): Promise<Product[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("products")
+  let query = supabase.from("products")
     .select("*, product_images(image_url, position)")
-    .order("created_at", { ascending: false }).limit(100);
+    .order("created_at", { ascending: false }).limit(200);
+  if (filters.status && ["available", "sold", "reserved"].includes(filters.status)) query = query.eq("status", filters.status);
+  if (filters.category) query = query.eq("category", filters.category);
+  if (filters.q) {
+    const q = filters.q.replace(/[%,()]/g, " ").trim();
+    if (q) query = query.or(`title.ilike.%${q}%,id.ilike.%${q}%,location.ilike.%${q}%`);
+  }
+  const { data, error } = await query;
   if (error) throw error;
   return (data ?? []).map((row) => ({
     id: row.id, sellerId: row.seller_id, title: row.title, description: row.description,
