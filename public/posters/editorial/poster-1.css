@@ -85,7 +85,7 @@ h1 {
   margin: 44px 0 0;
   max-width: 920px;
 }
-.theme-red h1 { font-size: 130px; color: #ffffff; }
+.theme-red h1 { font-size: 130px; color: #ffffff; line-height: 1.02; }
 .theme-offwhite h1 { font-size: 124px; color: #ffffff; margin-top: 38px; }
 .support {
   font-size: 22px;
@@ -94,7 +94,7 @@ h1 {
   margin: 26px 0 0;
   max-width: 620px;
 }
-.theme-red .support { color: #141414; max-width: 470px; }
+.theme-red .support { color: #ffffff; font-size: 26px; line-height: 1.35; margin-top: 30px; max-width: 500px; }
 .theme-offwhite .support { color: #ffffff; opacity: 0.92; margin-top: 22px; }
 
 /* Category icon row — labelled because the app defines no category icons */
@@ -134,12 +134,12 @@ h1 {
 /* Large tilted phone mockup using the real mobile screenshot, running off bottom */
 .phone {
   position: absolute;
-  left: 570px;
-  top: 590px;
-  width: 414px;
-  height: 846px;
+  left: 590px;
+  top: 580px;
+  width: 400px;
+  height: 820px;
   background: #141414;
-  border-radius: 38px;
+  border-radius: 36px;
   padding: 12px;
   transform: rotate(-4deg);
   transform-origin: center center;
@@ -147,18 +147,18 @@ h1 {
 }
 .phone img {
   display: block;
-  width: 390px;
-  height: 822px;
+  width: 376px;
+  height: 796px;
   object-fit: cover;
   object-position: top;
-  border-radius: 28px;
+  border-radius: 26px;
 }
 .theme-offwhite .phone { top: 660px; }
 
 /* Listing cards around the phone, slightly overlapping it */
 .card {
   position: absolute;
-  width: 288px;
+  width: 250px;
   background: #ffffff;
   color: #141414;
   border: 1px solid rgba(20,20,20,0.18);
@@ -166,7 +166,7 @@ h1 {
 }
 .card .photo {
   width: 100%;
-  height: 170px;
+  height: 150px;
   background: #f0f0f0;
   object-fit: cover;
   display: block;
@@ -206,10 +206,10 @@ h1 {
 }
 .card.placeholder .name { color: rgba(20,20,20,0.55); font-weight: 500; }
 
-/* Card positions: red version */
-.theme-red .card.real { left: 370px; top: 800px; transform: rotate(2deg); }
-.theme-red .card.p2 { left: 72px; top: 900px; transform: rotate(-3deg); }
-.theme-red .card.p3 { left: 776px; top: 920px; transform: rotate(3deg); }
+/* Card positions: solid red final — evenly spaced, edge-only phone overlap */
+.theme-red .card.real { left: 360px; top: 730px; transform: rotate(2deg); }
+.theme-red .card.p2 { left: 80px; top: 820px; transform: rotate(-3deg); }
+.theme-red .card.p3 { left: 360px; top: 990px; transform: rotate(2deg); }
 
 /* Card positions: off-white version */
 .theme-offwhite .card.real { left: 370px; top: 820px; transform: rotate(2deg); }
@@ -220,11 +220,13 @@ h1 {
 .cta-block {
   position: absolute;
   left: 80px;
-  bottom: 78px;
+  bottom: 60px;
+  width: 250px;
   display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 18px 24px 18px 28px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
   background: #141414;
   color: #ffffff;
   z-index: 4;
@@ -240,15 +242,16 @@ h1 {
   align-items: center;
   gap: 10px;
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 27px;
+  font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  white-space: nowrap;
+  line-height: 1.1;
 }
 /* Exact Plus icon from components/icons.tsx:27 (Lucide-style local set) */
 .cta-label svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -256,13 +259,13 @@ h1 {
   stroke-linejoin: round;
 }
 .cta-url {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.85;
 }
 .cta-block img.qr {
-  width: 104px;
-  height: 104px;
+  width: 108px;
+  height: 108px;
   display: block;
   background: #ffffff;
 }

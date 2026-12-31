@@ -1,6 +1,6 @@
 /**
  * Pull the 3 newest available listings from Supabase and fill the real listing
- * cards in poster-1-red.html and poster-1-offwhite.html.
+ * cards in public/posters/editorial/poster-1.html.
  *
  * Usage (the anon key is public by design; never pass the service-role key):
  *
@@ -68,8 +68,7 @@ function cardMarkup(item, index, classes) {
 }
 
 const htmlFiles = [
-  join(process.cwd(), "public", "posters", "editorial", "poster-1-red.html"),
-  join(process.cwd(), "public", "posters", "editorial", "poster-1-offwhite.html"),
+  join(process.cwd(), "public", "posters", "editorial", "poster-1.html"),
 ];
 
 for (const file of htmlFiles) {

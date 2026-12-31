@@ -325,6 +325,10 @@ listing text and seller usernames together). Sellers can simply tell buyers thei
 Ten ready-to-use promotional posters (SVG + PNG in multiple specs) live in `public/posters/`.
 Regenerate them with `node scripts/generate-posters.mjs`.
 
+The editorial poster (`public/posters/editorial/poster-1.html` + `.png`, 1080×1350, solid
+red) uses the real logo, fonts, icons, mobile app screenshot and 3 live listings.
+Refresh its listing cards from Supabase with `node scripts/sync-poster-listings.mjs`.
+
 ### Photos, notifications and seasons
 - Admins can upload a poster image in **Admin Panel → Adverts**; guests can attach a screenshot in
   **Contact support**. Both upload to public Supabase Storage buckets created by migration 0008
