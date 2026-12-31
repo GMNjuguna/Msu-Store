@@ -94,9 +94,15 @@ export async function listProducts(filters: ProductFilters = {}): Promise<{
   const page = Math.max(filters.page ?? 1, 1);
   const from = (page - 1) * pageSize;
 
+  // Public/seller queries must exclude hidden, removed and expired items even
+  // when the viewer is an admin — RLS intentionally lets admins read those rows
+  // for moderation in Admin → Listings.
   let query = supabase
     .from("products")
     .select("*, product_images(image_url, position)", { count: "exact" })
+    .eq("is_hidden", false)
+    .is("removed_at", null)
+    .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false })
     .range(from, from + pageSize - 1);
 
@@ -157,6 +163,9 @@ export async function getProduct(id: string): Promise<Product | null> {
     .from("products")
     .select("*, product_images(image_url, position)")
     .eq("id", id)
+    .eq("is_hidden", false)
+    .is("removed_at", null)
+    .gt("expires_at", new Date().toISOString())
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -294,6 +303,7 @@ async function decorateConversations(rows: Row[], viewerId: string): Promise<Con
   const [{ data: products }, { data: profiles }, { data: messages }, { data: settings }] = await Promise.all([
     productIds.length
       ? supabase.from("products").select("*, product_images(image_url, position)").in("id", productIds)
+          .eq("is_hidden", false).is("removed_at", null).gt("expires_at", new Date().toISOString())
       : Promise.resolve({ data: [] as Row[] }),
     userIds.length
       ? supabase.from("public_profiles").select(PUBLIC_PROFILE).in("id", userIds)
