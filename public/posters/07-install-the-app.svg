@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" role="img" aria-label="Msu Store — Your market, in your pocket.">
+  <defs>
+    <linearGradient id="bg-07installtheapp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <radialGradient id="glow-07installtheapp" cx="85%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="628" fill="url(#bg-07installtheapp)"/>
+  <rect width="1200" height="628" fill="url(#glow-07installtheapp)"/>
+  <circle cx="1104" cy="50" r="163" fill="#FFFFFF" opacity="0.06"/>
+  <circle cx="72" cy="590" r="138" fill="#A3E635" opacity="0.12"/>
+  <g transform="translate(90,36)">
+    <rect width="46" height="46" rx="13" fill="#A3E635"/>
+    <path d="M11 33 V15 L23 26 L35 15 V33" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="33" fill="#FFFFFF" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="1">MSU STORE</text>
+  </g>
+  <g transform="translate(984,389) scale(0.581)" opacity="0.95">
+        <rect x="-145" y="-235" width="290" height="470" rx="48" fill="#FFFFFF" opacity="0.96"/>
+        <rect x="-122" y="-202" width="244" height="404" rx="32" fill="#0F172A"/>
+        <rect x="-95" y="-160" width="190" height="110" rx="18" fill="#A3E635"/>
+        <rect x="-95" y="-25" width="190" height="26" rx="13" fill="#FFFFFF" opacity="0.85"/>
+        <rect x="-95" y="22" width="150" height="26" rx="13" fill="#FFFFFF" opacity="0.45"/>
+        <rect x="-95" y="80" width="190" height="62" rx="18" fill="#FFFFFF" opacity="0.2"/>
+        <rect x="-45" y="-222" width="90" height="12" rx="6" fill="#334155"/>
+        <circle cx="165" cy="-195" r="46" fill="#A3E635"/>
+      </g>
+  <text x="90" y="129" fill="#A3E635" font-family="Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="2.5">INSTALL Msu Store</text>
+  <text x="90" y="190" fill="#FFFFFF" opacity="1" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="66" font-weight="900"><tspan x="90" dy="0">Your market,</tspan><tspan x="90" dy="71">in your pocket.</tspan></text>
+  <text x="90" y="358" fill="#FFFFFF" opacity="0.9" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="28" font-weight="500"><tspan x="90" dy="0">Add to your home screen for fast browsing and</tspan><tspan x="90" dy="40">push alerts on new offers.</tspan></text>
+  <rect x="90" y="460" width="303" height="72" rx="36" fill="#A3E635"/>
+  <text x="124" y="508" fill="#0F172A" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="27" font-weight="900">Install the app</text>
+  <text x="90" y="586" fill="#FFFFFF" opacity="0.78" font-family="Arial,sans-serif" font-size="19" font-weight="600">msu-store.vercel.app  ·  An online market for comrades</text>
+  <text x="1110" y="586" text-anchor="end" fill="#FFFFFF" opacity="0.58" font-family="Arial,sans-serif" font-size="16">1200 × 628 · Hero / Carousel</text>
+</svg>

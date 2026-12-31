@@ -25,6 +25,9 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="p-3">
         <p className="text-sm font-bold text-accent">{money(product.price)}</p>
         <h3 className="mt-1 line-clamp-2 text-xs font-medium leading-snug">{product.title}</h3>
+        {product.seller?.username && (
+          <p className="mt-1 truncate text-[10px] text-muted">@{product.seller.username}</p>
+        )}
         <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted">
           <span className="flex min-w-0 items-center gap-1"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{product.location}</span></span>
           <span className="shrink-0">{timeAgo(product.createdAt)}</span>

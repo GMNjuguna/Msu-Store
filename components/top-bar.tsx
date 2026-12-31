@@ -81,7 +81,7 @@ export function TopBar({ viewer, unreadCount = 0, notifications = [], season }: 
             type="text"
             value={query}
             onChange={(event) => onSearch(event.target.value)}
-            placeholder="Search items, e.g. mattress, laptop..."
+            placeholder="Search items or @seller username..."
             aria-label="Search items"
             className="w-full rounded-full border border-[var(--app-border)] bg-[var(--app-surface-2)] py-1.5 pl-9 pr-8 text-xs text-[var(--app-text)] outline-none placeholder:text-muted focus:border-accent md:py-2 md:text-[13px]"
           />

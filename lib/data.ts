@@ -109,9 +109,33 @@ export async function listProducts(filters: ProductFilters = {}): Promise<{
   if (filters.hiddenSellerIds?.length) {
     query = query.not("seller_id", "in", `(${filters.hiddenSellerIds.join(",")})`);
   }
-  if (filters.q) {
-    const q = filters.q.replace(/[%,()]/g, " ").trim();
-    if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%`);
+  const rawQuery = filters.q?.trim() ?? "";
+  if (rawQuery.startsWith("@")) {
+    // Seller lookup: "@username" returns all active listings by matching sellers.
+    const username = rawQuery.slice(1).replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 40);
+    if (!username) return { products: [], total: 0, hasMore: false };
+    const { data: sellersFound, error: sellerError } = await supabase
+      .from("public_profiles")
+      .select("id")
+      .ilike("username", `%${username}%`)
+      .limit(25);
+    if (sellerError) throw sellerError;
+    const ids = (sellersFound ?? []).map((row) => row.id);
+    if (!ids.length) return { products: [], total: 0, hasMore: false };
+    query = query.in("seller_id", ids);
+  } else if (rawQuery) {
+    // Normal search matches listing text and also seller usernames.
+    const q = rawQuery.replace(/[%,()]/g, " ").trim();
+    if (q) {
+      const usernamePart = q.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 40);
+      const { data: sellersFound } = usernamePart.length >= 2
+        ? await supabase.from("public_profiles").select("id").ilike("username", `%${usernamePart}%`).limit(25)
+        : { data: [] };
+      const sellerClause = sellersFound?.length
+        ? `,seller_id.in.(${sellersFound.map((row) => row.id).join(",")})`
+        : "";
+      query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%${sellerClause}`);
+    }
   }
 
   const { data, error, count } = await query;
