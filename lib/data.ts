@@ -94,9 +94,15 @@ export async function listProducts(filters: ProductFilters = {}): Promise<{
   const page = Math.max(filters.page ?? 1, 1);
   const from = (page - 1) * pageSize;
 
+  // Public/seller queries must exclude hidden, removed and expired items even
+  // when the viewer is an admin — RLS intentionally lets admins read those rows
+  // for moderation in Admin → Listings.
   let query = supabase
     .from("products")
     .select("*, product_images(image_url, position)", { count: "exact" })
+    .eq("is_hidden", false)
+    .is("removed_at", null)
+    .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false })
     .range(from, from + pageSize - 1);
 
@@ -109,9 +115,33 @@ export async function listProducts(filters: ProductFilters = {}): Promise<{
   if (filters.hiddenSellerIds?.length) {
     query = query.not("seller_id", "in", `(${filters.hiddenSellerIds.join(",")})`);
   }
-  if (filters.q) {
-    const q = filters.q.replace(/[%,()]/g, " ").trim();
-    if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%`);
+  const rawQuery = filters.q?.trim() ?? "";
+  if (rawQuery.startsWith("@")) {
+    // Seller lookup: "@username" returns all active listings by matching sellers.
+    const username = rawQuery.slice(1).replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 40);
+    if (!username) return { products: [], total: 0, hasMore: false };
+    const { data: sellersFound, error: sellerError } = await supabase
+      .from("public_profiles")
+      .select("id")
+      .ilike("username", `%${username}%`)
+      .limit(25);
+    if (sellerError) throw sellerError;
+    const ids = (sellersFound ?? []).map((row) => row.id);
+    if (!ids.length) return { products: [], total: 0, hasMore: false };
+    query = query.in("seller_id", ids);
+  } else if (rawQuery) {
+    // Normal search matches listing text and also seller usernames.
+    const q = rawQuery.replace(/[%,()]/g, " ").trim();
+    if (q) {
+      const usernamePart = q.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 40);
+      const { data: sellersFound } = usernamePart.length >= 2
+        ? await supabase.from("public_profiles").select("id").ilike("username", `%${usernamePart}%`).limit(25)
+        : { data: [] };
+      const sellerClause = sellersFound?.length
+        ? `,seller_id.in.(${sellersFound.map((row) => row.id).join(",")})`
+        : "";
+      query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%${sellerClause}`);
+    }
   }
 
   const { data, error, count } = await query;
@@ -133,6 +163,9 @@ export async function getProduct(id: string): Promise<Product | null> {
     .from("products")
     .select("*, product_images(image_url, position)")
     .eq("id", id)
+    .eq("is_hidden", false)
+    .is("removed_at", null)
+    .gt("expires_at", new Date().toISOString())
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -270,6 +303,7 @@ async function decorateConversations(rows: Row[], viewerId: string): Promise<Con
   const [{ data: products }, { data: profiles }, { data: messages }, { data: settings }] = await Promise.all([
     productIds.length
       ? supabase.from("products").select("*, product_images(image_url, position)").in("id", productIds)
+          .eq("is_hidden", false).is("removed_at", null).gt("expires_at", new Date().toISOString())
       : Promise.resolve({ data: [] as Row[] }),
     userIds.length
       ? supabase.from("public_profiles").select(PUBLIC_PROFILE).in("id", userIds)

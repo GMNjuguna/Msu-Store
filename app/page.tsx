@@ -109,7 +109,9 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
     <>
       <PageHeader
         title="Marketplace"
-        subtitle={`${total} ${total === 1 ? "item" : "items"} ${hasFilters ? "matching your filters" : "for sale around campus"}`}
+        subtitle={q.startsWith("@")
+          ? `${total} ${total === 1 ? "item" : "items"} from ${q}`
+          : `${total} ${total === 1 ? "item" : "items"} ${hasFilters ? "matching your filters" : "for sale around campus"}`}
       >
         <PostItemButton loggedIn={Boolean(user)} />
         <RefreshButton />
@@ -183,8 +185,8 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
 
         {products.length === 0 && !loadError ? (
           <div className="card p-12 text-center">
-            <p className="text-sm font-semibold">{hasFilters ? "No items matched your filters." : "No items yet. Be the first to post something."}</p>
-            <p className="mt-1 text-[11px] text-muted">{hasFilters ? "Try a different search or clear the filters." : "Once someone posts, their item will show up here."}</p>
+            <p className="text-sm font-semibold">{q.startsWith("@") ? `No active posts found for ${q}.` : hasFilters ? "No items matched your filters." : "No items yet. Be the first to post something."}</p>
+            <p className="mt-1 text-[11px] text-muted">{q.startsWith("@") ? "Check the exact @username — sellers can share theirs from any listing." : hasFilters ? "Try a different search or clear the filters." : "Once someone posts, their item will show up here."}</p>
             {hasFilters && <Link href="/" className="btn btn-ghost mt-4">Clear filters</Link>}
           </div>
         ) : (

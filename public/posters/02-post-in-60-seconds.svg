@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" role="img" aria-label="Msu Store — Post an item in 60 seconds.">
+  <defs>
+    <linearGradient id="bg-02postin60seconds" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF7A3D"/>
+      <stop offset="100%" stop-color="#E23E57"/>
+    </linearGradient>
+    <radialGradient id="glow-02postin60seconds" cx="85%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#bg-02postin60seconds)"/>
+  <rect width="1080" height="1080" fill="url(#glow-02postin60seconds)"/>
+  <circle cx="994" cy="86" r="281" fill="#FFFFFF" opacity="0.06"/>
+  <circle cx="65" cy="1015" r="238" fill="#FFF3B0" opacity="0.12"/>
+  <g transform="translate(81,76)">
+    <rect width="46" height="46" rx="13" fill="#FFF3B0"/>
+    <path d="M11 33 V15 L23 26 L35 15 V33" fill="none" stroke="#E23E57" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="33" fill="#FFFFFF" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="1">MSU STORE</text>
+  </g>
+  <g transform="translate(810,810) scale(0.982)" opacity="0.95">
+        <rect x="-210" y="-140" width="420" height="300" rx="44" fill="#FFFFFF" opacity="0.94"/>
+        <rect x="-150" y="-105" width="300" height="210" rx="26" fill="#FFF3B0"/>
+        <circle cx="0" cy="0" r="78" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="0" cy="0" r="50" fill="#FFF3B0"/>
+        <rect x="-60" y="-178" width="120" height="44" rx="16" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="150" cy="-118" r="24" fill="#FFF3B0"/>
+      </g>
+  <text x="81" y="236" fill="#FFF3B0" font-family="Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="2.5">SELL WITHOUT THE HASSLE</text>
+  <text x="81" y="302" fill="#FFFFFF" opacity="1" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="72" font-weight="900"><tspan x="81" dy="0">Post an item</tspan><tspan x="81" dy="78">in 60 seconds.</tspan></text>
+  <text x="81" y="494" fill="#FFFFFF" opacity="0.9" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="28" font-weight="500"><tspan x="81" dy="0">Snap up to 5 photos, set your</tspan><tspan x="81" dy="40">price, and go live in seconds.</tspan></text>
+  <rect x="81" y="604" width="287" height="72" rx="36" fill="#FFF3B0"/>
+  <text x="115" y="652" fill="#E23E57" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="27" font-weight="900">+ Post an item</text>
+  <text x="81" y="1038" fill="#FFFFFF" opacity="0.78" font-family="Arial,sans-serif" font-size="19" font-weight="600">msu-store.vercel.app  ·  An online market for comrades</text>
+  <text x="999" y="1038" text-anchor="end" fill="#FFFFFF" opacity="0.58" font-family="Arial,sans-serif" font-size="16">1080 × 1080 · Square / Social</text>
+</svg>

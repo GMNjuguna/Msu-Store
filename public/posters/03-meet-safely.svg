@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Msu Store — Meet in public campus spots.">
+  <defs>
+    <linearGradient id="bg-03meetsafely" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#0B2545"/>
+    </linearGradient>
+    <radialGradient id="glow-03meetsafely" cx="85%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bg-03meetsafely)"/>
+  <rect width="1080" height="1350" fill="url(#glow-03meetsafely)"/>
+  <circle cx="994" cy="108" r="281" fill="#FFFFFF" opacity="0.06"/>
+  <circle cx="65" cy="1269" r="238" fill="#5EEAD4" opacity="0.12"/>
+  <g transform="translate(81,95)">
+    <rect width="46" height="46" rx="13" fill="#5EEAD4"/>
+    <path d="M11 33 V15 L23 26 L35 15 V33" fill="none" stroke="#0B2545" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="33" fill="#FFFFFF" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="1">MSU STORE</text>
+  </g>
+  <g transform="translate(810,1013) scale(0.939)" opacity="0.95">
+        <path d="M0 -240 L190 -160 V20 C190 150 100 225 0 265 C-100 225 -190 150 -190 20 V-160 Z" fill="#FFFFFF" opacity="0.16"/>
+        <path d="M0 -205 L158 -136 V18 C158 126 82 190 0 226 C-82 190 -158 126 -158 18 V-136 Z" fill="#5EEAD4"/>
+        <path d="M-70 0 L-18 54 L82 -58" fill="none" stroke="#0B2545" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+  <text x="81" y="270" fill="#5EEAD4" font-family="Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="2.5">SAFETY FIRST, ALWAYS</text>
+  <text x="81" y="351" fill="#FFFFFF" opacity="1" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="88" font-weight="900"><tspan x="81" dy="0">Meet in public</tspan><tspan x="81" dy="95">campus spots.</tspan></text>
+  <text x="81" y="577" fill="#FFFFFF" opacity="0.9" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="30" font-weight="500"><tspan x="81" dy="0">Chat first, agree on a meetup</tspan><tspan x="81" dy="43">spot, check the item before you</tspan><tspan x="81" dy="43">pay.</tspan></text>
+  <rect x="81" y="736" width="319" height="72" rx="36" fill="#5EEAD4"/>
+  <text x="115" y="784" fill="#0B2545" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="27" font-weight="900">See meetup spots</text>
+  <text x="81" y="1308" fill="#FFFFFF" opacity="0.78" font-family="Arial,sans-serif" font-size="19" font-weight="600">msu-store.vercel.app  ·  An online market for comrades</text>
+  <text x="999" y="1308" text-anchor="end" fill="#FFFFFF" opacity="0.58" font-family="Arial,sans-serif" font-size="16">1080 × 1350 · Portrait / Story</text>
+</svg>

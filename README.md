@@ -317,6 +317,18 @@ NEXT_PUBLIC_WHATSAPP_NUMBER=254712345678
 NEXT_PUBLIC_WHATSAPP_CHANNEL_URL=https://chat.whatsapp.com/your-invite-link
 ```
 
+### Finding a seller's posts
+Every listing card shows the seller's `@username`. Buyers can type `@username` in the top search
+bar to see all active listings from that seller, or type the username without `@` (which matches
+listing text and seller usernames together). Sellers can simply tell buyers their `@username`.
+
+Ten ready-to-use promotional posters (SVG + PNG in multiple specs) live in `public/posters/`.
+Regenerate them with `node scripts/generate-posters.mjs`.
+
+The editorial poster (`public/posters/editorial/poster-1.html` + `.png`, 1080×1350, solid
+red) uses the real logo, fonts, icons, mobile app screenshot and 3 live listings.
+Refresh its listing cards from Supabase with `node scripts/sync-poster-listings.mjs`.
+
 ### Photos, notifications and seasons
 - Admins can upload a poster image in **Admin Panel → Adverts**; guests can attach a screenshot in
   **Contact support**. Both upload to public Supabase Storage buckets created by migration 0008

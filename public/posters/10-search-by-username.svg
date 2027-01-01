@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="Msu Store — Search a seller by @username.">
+  <defs>
+    <linearGradient id="bg-10searchbyusername" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9D174D"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="glow-10searchbyusername" cx="85%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bg-10searchbyusername)"/>
+  <rect width="1080" height="1350" fill="url(#glow-10searchbyusername)"/>
+  <circle cx="994" cy="108" r="281" fill="#FFFFFF" opacity="0.06"/>
+  <circle cx="65" cy="1269" r="238" fill="#7DD3FC" opacity="0.12"/>
+  <g transform="translate(81,95)">
+    <rect width="46" height="46" rx="13" fill="#7DD3FC"/>
+    <path d="M11 33 V15 L23 26 L35 15 V33" fill="none" stroke="#312E81" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="33" fill="#FFFFFF" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="1">MSU STORE</text>
+  </g>
+  <g transform="translate(810,1013) scale(0.939)" opacity="0.95">
+        <rect x="-235" y="-95" width="470" height="190" rx="95" fill="#FFFFFF" opacity="0.96"/>
+        <circle cx="-145" cy="0" r="52" fill="none" stroke="#312E81" stroke-width="24"/>
+        <line x1="-108" y1="37" x2="-75" y2="70" stroke="#312E81" stroke-width="24" stroke-linecap="round"/>
+        <text x="-28" y="20" font-size="58" font-weight="800" fill="#312E81" font-family="Arial,sans-serif">@seller</text>
+        <circle cx="190" cy="-160" r="36" fill="#7DD3FC"/>
+      </g>
+  <text x="81" y="270" fill="#7DD3FC" font-family="Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="2.5">NEW · FIND ANY SELLER</text>
+  <text x="81" y="351" fill="#FFFFFF" opacity="1" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="88" font-weight="900"><tspan x="81" dy="0">Search a seller</tspan><tspan x="81" dy="95">by @username.</tspan></text>
+  <text x="81" y="577" fill="#FFFFFF" opacity="0.9" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="30" font-weight="500"><tspan x="81" dy="0">Love someone's items? Search</tspan><tspan x="81" dy="43">their @username to see all their</tspan><tspan x="81" dy="43">active posts.</tspan></text>
+  <rect x="81" y="736" width="350" height="72" rx="36" fill="#7DD3FC"/>
+  <text x="115" y="784" fill="#312E81" font-family="'Plus Jakarta Sans','DejaVu Sans',Arial,sans-serif" font-size="27" font-weight="900">Try @seller search</text>
+  <text x="81" y="1308" fill="#FFFFFF" opacity="0.78" font-family="Arial,sans-serif" font-size="19" font-weight="600">msu-store.vercel.app  ·  An online market for comrades</text>
+  <text x="999" y="1308" text-anchor="end" fill="#FFFFFF" opacity="0.58" font-family="Arial,sans-serif" font-size="16">1080 × 1350 · Portrait / Story</text>
+</svg>
