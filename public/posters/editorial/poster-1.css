@@ -48,6 +48,21 @@ body {
 .poster.theme-offwhite > .support { position: relative; z-index: 1; }
 
 /* Real logo on a solid backing so the red mark reads on red */
+/* Exact Sparkles icon from components/icons.tsx:39 — small flat accents only */
+.sparkle {
+  position: absolute;
+  color: #ffffff;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.28;
+  z-index: 1;
+}
+.sparkle.one { left: 946px; top: 206px; width: 34px; height: 34px; }
+.sparkle.two { left: 470px; top: 688px; width: 22px; height: 22px; opacity: 0.22; }
+
 .brand { display: flex; align-items: center; gap: 14px; }
 .logo-tile {
   width: 60px;
@@ -94,7 +109,7 @@ h1 {
   margin: 26px 0 0;
   max-width: 620px;
 }
-.theme-red .support { color: #ffffff; font-size: 26px; line-height: 1.35; margin-top: 30px; max-width: 500px; }
+.theme-red .support { color: #ffffff; font-size: 26px; line-height: 1.35; margin-top: 30px; max-width: 450px; }
 .theme-offwhite .support { color: #ffffff; opacity: 0.92; margin-top: 22px; }
 
 /* Category icon row — labelled because the app defines no category icons */
@@ -134,12 +149,12 @@ h1 {
 /* Large tilted phone mockup using the real mobile screenshot, running off bottom */
 .phone {
   position: absolute;
-  left: 590px;
-  top: 580px;
-  width: 400px;
-  height: 820px;
+  left: 570px;
+  top: 590px;
+  width: 414px;
+  height: 846px;
   background: #141414;
-  border-radius: 36px;
+  border-radius: 38px;
   padding: 12px;
   transform: rotate(-4deg);
   transform-origin: center center;
@@ -147,18 +162,17 @@ h1 {
 }
 .phone img {
   display: block;
-  width: 376px;
-  height: 796px;
+  width: 390px;
+  height: 822px;
   object-fit: cover;
   object-position: top;
-  border-radius: 26px;
+  border-radius: 28px;
 }
-.theme-offwhite .phone { top: 660px; }
 
 /* Listing cards around the phone, slightly overlapping it */
 .card {
   position: absolute;
-  width: 250px;
+  width: 288px;
   background: #ffffff;
   color: #141414;
   border: 1px solid rgba(20,20,20,0.18);
@@ -166,7 +180,7 @@ h1 {
 }
 .card .photo {
   width: 100%;
-  height: 150px;
+  height: 170px;
   background: #f0f0f0;
   object-fit: cover;
   display: block;
@@ -206,32 +220,24 @@ h1 {
 }
 .card.placeholder .name { color: rgba(20,20,20,0.55); font-weight: 500; }
 
-/* Card positions: solid red final — evenly spaced, edge-only phone overlap */
-.theme-red .card.real { left: 360px; top: 730px; transform: rotate(2deg); }
-.theme-red .card.p2 { left: 80px; top: 820px; transform: rotate(-3deg); }
-.theme-red .card.p3 { left: 360px; top: 990px; transform: rotate(2deg); }
-
-/* Card positions: off-white version */
-.theme-offwhite .card.real { left: 370px; top: 820px; transform: rotate(2deg); }
-.theme-offwhite .card.p2 { left: 72px; top: 910px; transform: rotate(-3deg); }
-.theme-offwhite .card.p3 { left: 776px; top: 930px; transform: rotate(3deg); }
+/* Card positions: earlier floating order around the phone */
+.theme-red .card.real { left: 370px; top: 795px; transform: rotate(2deg); }
+.theme-red .card.p2 { left: 72px; top: 850px; transform: rotate(-3deg); }
+.theme-red .card.p3 { left: 776px; top: 900px; transform: rotate(3deg); }
 
 /* Compact CTA + QR block */
 .cta-block {
   position: absolute;
   left: 80px;
   bottom: 60px;
-  width: 250px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px;
+  align-items: center;
+  gap: 22px;
+  padding: 16px 22px 16px 26px;
   background: #141414;
   color: #ffffff;
   z-index: 4;
 }
-.theme-offwhite .cta-block { background: #c81e1e; }
 .cta-text {
   display: flex;
   flex-direction: column;
@@ -242,16 +248,15 @@ h1 {
   align-items: center;
   gap: 10px;
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 21px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  white-space: nowrap;
 }
 /* Exact Plus icon from components/icons.tsx:27 (Lucide-style local set) */
 .cta-label svg {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -259,13 +264,13 @@ h1 {
   stroke-linejoin: round;
 }
 .cta-url {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   opacity: 0.85;
 }
 .cta-block img.qr {
-  width: 108px;
-  height: 108px;
+  width: 100px;
+  height: 100px;
   display: block;
   background: #ffffff;
 }
